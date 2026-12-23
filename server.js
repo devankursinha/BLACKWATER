@@ -1,7 +1,7 @@
 // Black water: serves the game and lets everyone with the same link share one sea.
 // Run: npm install && npm start      (uses PORT if the host sets it)
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws');
-const PAGE = fs.readFileSync(path.join(__dirname, 'index.html')), PORT = process.env.PORT || 3000;
+const PAGE = fs.readFileSync(path.join(__dirname, 'index.html')), OPEN = fs.readFileSync(path.join(__dirname, 'open-sea.html')), PORT = process.env.PORT || 3000;
 const MAX_IN_SEA = 4, MAX_BYTES = 4096, MAX_SIGNAL = 48000, MAX_PER_SEC = 45, MAX_SIGNALS = 80, MAX_SEAS = 200;
 const seas = new Map(); let next = 1;
 const server = http.createServer((q, r) => {
@@ -10,6 +10,9 @@ const server = http.createServer((q, r) => {
   if (p === '/ice') { // how two browsers find each other for the webcams; add a relay with TURN_URL, TURN_USER, TURN_PASS
     const ice = [{ urls: 'stun:stun.l.google.com:19302' }]; if (process.env.TURN_URL) ice.push({ urls: process.env.TURN_URL.split(','), username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' });
     r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(ice)); return;
+  }
+  if (p === '/open-sea') { // the empty sea: just him and the waves
+    r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }); r.end(OPEN); return;
   }
   if (p !== '/' && p !== '/index.html') { r.writeHead(404).end('Not found'); return; }
   r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }); r.end(PAGE);
