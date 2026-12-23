@@ -1,0 +1,10 @@
+{
+  "name": "black-water",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Black water, with a shared sea for up to four players",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
