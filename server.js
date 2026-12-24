@@ -108,6 +108,7 @@ function rpc(m) {
 }
 
 /* ---------- pages ---------- */
+const FOR_CLAUDE = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${A.name}</title><body style="margin:0;padding:48px 24px;font:19px/1.5 system-ui,sans-serif;background:${A.color};color:${A.theme === 'itch' ? '#ece6d8' : A.ink}"><main style="max-width:34em;margin:auto"><h1 style="font-size:32px;line-height:1.15;margin:0 0 16px">This address works. It is for Claude, not for a browser.</h1><p>Copy it from the bar at the top. Then, in the Claude app, open Settings, then Connectors, tap + and paste it there. On a computer, open claude.ai/plugins, press Add, then Add custom connector.</p><p>Keep it private. Anyone who has it can read your list.</p></main></body></html>`;
 const { files, csp } = require('./pages')(A, ''), HOME = /^https?:\/\/[\w.:-]+$/.test(process.env.APP_URL || '') ? process.env.APP_URL + '/' : '';      // HOME: the copy of the app that never sleeps
 files['/'] = files['/index.html']; files['/manifest.webmanifest'] = files['/manifest.json'];
 const HEAD = { 'x-app': A.theme, 'x-robots-tag': 'noindex, nofollow', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'permissions-policy': 'microphone=(self)', 'content-security-policy': csp + "; frame-ancestors 'none'" };
@@ -129,6 +130,7 @@ http.createServer(async (req, res) => {
     }
     if (p.startsWith('/mcp/')) {
       if (!same(p.slice(5), CONN)) return send(res, 404, 'Not found', 'text/plain');
+      if (req.method === 'GET' && /text\/html/.test(req.headers.accept || '')) return send(res, 200, FOR_CLAUDE, 'text/html; charset=utf-8');      // a person opened it by mistake
       if (req.method !== 'POST') return send(res, 405, '', 'text/plain', { allow: 'POST' });
       await ready; const b = await read(req, 2e6), r = Array.isArray(b) ? b.map(rpc).filter(Boolean) : rpc(b); return r && (!Array.isArray(r) || r.length) ? send(res, 200, r) : send(res, 202, '', 'text/plain');
     }
