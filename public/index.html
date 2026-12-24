@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d0c">
-<title>Reels</title>
+<title>Ideabed</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon-192.png">
+<link rel="icon" href="/bed-192.png">
 <style>
 :root{--ink:#0b0d0c;--lift:#151917;--line:#272d29;--bone:#ece6d8;--dim:#9a998c;--rust:#d9793f;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -19,9 +19,10 @@ h1{font:500 40px/1.05 "Noto Serif",Georgia,serif;letter-spacing:-.02em;text-wrap
 .lede{color:var(--dim);margin-top:10px;max-width:34ch}
 #saved{position:fixed;inset:0;background:var(--ink);display:grid;place-content:center;justify-items:center;text-align:center;gap:22px;padding:24px;border:0;width:100%}
 #saved svg{width:148px;height:148px}
-#saved .spin{transform-origin:50px 50px;animation:turn 1.1s cubic-bezier(.2,.8,.2,1) both}
-@keyframes turn{from{transform:rotate(-150deg)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){#saved .spin{animation:none}}
+#saved .seed{animation:drop .75s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes drop{from{transform:translateY(-46px);opacity:0}45%{opacity:1}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#saved .seed{animation:none}}
+#saved svg{overflow:visible}
 #saved p{color:var(--dim)}
 .card{background:var(--lift);border-radius:14px;padding:20px;margin-top:26px}
 .card b{display:block;font-weight:500;margin-bottom:4px}
@@ -43,13 +44,13 @@ li button{border:0;background:none;color:var(--dim);width:48px;height:48px;font-
 </head>
 <body>
 <button id="saved" hidden aria-label="Saved. Tap to go back.">
-  <svg viewBox="0 0 100 100" aria-hidden="true"><g class="spin"><circle cx="50" cy="50" r="46" fill="#ece6d8"/><g fill="#0b0d0c"><circle cx="50" cy="24" r="11.5"/><circle cx="72.5" cy="63" r="11.5"/><circle cx="27.5" cy="63" r="11.5"/></g><circle cx="50" cy="50" r="5" fill="#d9793f"/></g></svg>
+<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 42H30A20 20 0 0 0 70 42H92A42 42 0 0 1 8 42Z" fill="#ece6d8"/><circle class="seed" cx="50" cy="39" r="15" fill="#d9793f"/></svg>
   <h1 id="word">Saved</h1><p id="count"></p>
 </button>
 <main id="home" hidden>
-  <h1 id="title">Reels</h1>
+  <h1 id="title">Ideabed</h1>
   <p class="lede" id="lede"></p>
-  <div class="card" id="setup" hidden><b id="s1"></b><p id="s2"></p><button class="go" id="install" hidden>Add Reels to this phone</button></div>
+  <div class="card" id="setup" hidden><b id="s1"></b><p id="s2"></p><button class="go" id="install" hidden>Add Ideabed to this phone</button></div>
   <a class="doc" id="doc" hidden target="_blank" rel="noopener">Open the full list</a>
   <form id="add" hidden><input id="what" aria-label="Paste a link or write a thought" placeholder="Paste a link or write a thought" autocomplete="off" enterkeyhint="done"><button>Keep</button></form>
   <div id="list"></div>

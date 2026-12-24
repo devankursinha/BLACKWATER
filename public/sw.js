@@ -1,6 +1,6 @@
 'use strict';
 importScripts('/store.js');
-const SHELL = 'reels-1', KEEP = ['/', '/store.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const SHELL = 'ideabed-2', KEEP = ['/', '/store.js', '/app.js', '/manifest.webmanifest', '/bed-192.png', '/bed-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => Promise.all(KEEP.map(u => fresh(c, u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== SHELL).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 /* Only our own pages are kept, never the host's "waking up" page. */

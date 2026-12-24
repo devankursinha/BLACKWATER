@@ -17,11 +17,11 @@ const when = t => new Date(t).toLocaleString([], { weekday: 'short', day: 'numer
 async function draw() {
   const key = await Reels.get('key'), bad = await Reels.get('bad'), items = (await Reels.all()).filter(i => !i.gone).sort((a, b) => b.at - a.at);
   const wk = weekStart(Date.now()), n = items.filter(i => i.at >= wk).length, wait = items.filter(i => !i.sent).length;
-  $('lede').textContent = !key ? '' : items.length ? (n === 1 ? '1 kept this week.' : n + ' kept this week.') : 'Nothing here yet. Share something and pick Reels.';
+  $('lede').textContent = !key ? '' : items.length ? (n === 1 ? '1 kept this week.' : n + ' kept this week.') : 'Nothing here yet. Share something and pick Ideabed.';
   show('add', !!key);
   const doc = await Reels.get('list'); if (doc && /^https:\/\/claude\.ai\//.test(doc)) { $('doc').href = doc; show('doc', true); }
   if (!key || bad) { show('setup', true); $('s1').textContent = bad ? 'This link does not match' : 'This phone is not linked yet'; $('s2').textContent = 'Open the install link from your chat with Claude, on this phone, in Chrome. Anything you have kept stays here.'; show('install', false); }
-  else if (!standalone) { show('setup', true); $('s1').textContent = 'One step left'; $('s2').textContent = ask ? 'Then Reels appears in your share menu.' : 'In Chrome, open the menu at the top right, tap Add to Home screen, then Install. After that Reels appears in your share menu.'; show('install', !!ask); }
+  else if (!standalone) { show('setup', true); $('s1').textContent = 'One step left'; $('s2').textContent = ask ? 'Then Ideabed appears in your share menu.' : 'In Chrome, open the menu at the top right, tap Add to Home screen, then Install. After that Ideabed appears in your share menu.'; show('install', !!ask); }
   else show('setup', false);
   const box = $('list'); box.textContent = ''; let head = null, ul = null;
   for (const i of items.slice(0, 300)) {
@@ -66,7 +66,7 @@ function back() {
   if (q.get('empty')) { $('state').textContent = 'There was no link in that one.'; history.replaceState(null, '', '/'); } else push();
 })();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (!$('home').hidden) draw(); });
-addEventListener('appinstalled', () => { ask = null; show('install', false); $('s1').textContent = 'Done'; $('s2').textContent = 'Reels is on this phone. Go share something.'; });
+addEventListener('appinstalled', () => { ask = null; show('install', false); $('s1').textContent = 'Done'; $('s2').textContent = 'Ideabed is on this phone. Go share something.'; });
 addEventListener('hashchange', () => { if (/k=/.test(location.hash)) location.reload(); });
 addEventListener('online', () => push());
 $('install').onclick = async () => { if (!ask) return; const a = ask; a.prompt(); await a.userChoice; };

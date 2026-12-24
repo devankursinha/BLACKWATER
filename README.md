@@ -1,4 +1,4 @@
-# Reels
+# Ideabed
 
 A tiny app for an Android phone. It shows up in the share menu; tap it and the link is kept.
 
