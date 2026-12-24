@@ -23,7 +23,7 @@ function glyph(c) {
   s.append(b, p); return s;
 }
 const when = t => { const d = new Date(t), n = new Date(), days = Math.round((new Date(n).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return days === 0 ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : days === 1 ? 'Yesterday' : d.toLocaleDateString([], { day: 'numeric', month: 'short', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' } : {}) }); };
-const title = i => i.h.title || i.c.title || (i.h.raw.length > 90 ? i.h.raw.slice(0, 88).trim() + '\u2026' : i.h.raw), catOf = i => i.h.cat || i.c.cat;
+const title = i => i.h.title || i.c.title || (i.h.raw.length > 90 ? i.h.raw.slice(0, 88).trim() + '\u2026' : i.h.raw), catOf = i => i.h.cat || i.c.cat, isIdea = i => APP.ideas && (i.h.kind || i.c.kind) === 'idea', inView = i => !only || (only === '*' ? isIdea(i) : catOf(i) === only);
 const stage = i => !i.c.title || i.c.w < i.h.words ? 'write' : !i.c.report || i.c.d < i.h.again ? 'research' : '';
 const ex = i => i.h.by === 'Example';
 function status(i, seen) {
@@ -36,19 +36,19 @@ function status(i, seen) {
 const live = async () => (await Box.all()).filter(i => !i.gone).sort((a, b) => ex(a) - ex(b) || b.h.at - a.h.at);
 async function draw() {
   const [key, bad, me, items, seen, tip] = await Promise.all([Box.get('key'), Box.get('bad'), Box.get('me'), live(), Box.get('seen'), Box.get('tip')]); brain = await Box.get('brain') || '';
-  $('rec').disabled = !key; const sum = JSON.stringify([!key, bad, me, tip, !!ask, brain, only, seen, new Date().toDateString(), items.map(i => [i.id, i.h, i.c.title, i.c.cat, i.c.st, i.c.w, i.c.d])]), same = sum === drawn; drawn = sum;
+  $('rec').disabled = !key; const sum = JSON.stringify([!key, bad, me, tip, !!ask, brain, only, seen, new Date().toDateString(), items.map(i => [i.id, i.h, i.c.title, i.c.cat, i.c.kind, i.c.st, i.c.w, i.c.d])]), same = sum === drawn; drawn = sum;
   if (!same) rows(key, bad, me, items, seen, tip); const wait = (await Box.all()).filter(i => i.dirty).length; $('state').textContent = !key || !wait ? '' : state === 'going' ? 'Sending\u2026' : wait + (wait === 1 ? ' note is' : ' notes are') + ' on this phone only. ' + (navigator.onLine ? 'Trying again shortly.' : 'It goes when you are back online.');
   if (open) page(open, true);
 }
 function rows(key, bad, me, items, seen, tip) {
   note(key, bad, me, items, tip);
   const n = {}; for (const i of items) { const c = catOf(i); if (c) n[c] = (n[c] || 0) + 1; }
-  const have = APP.cats.filter(c => n[c]); if (only && !n[only]) only = '';
+  n['*'] = items.filter(isIdea).length; const have = [...(n['*'] && n['*'] < items.length ? ['*'] : []), ...APP.cats.filter(c => n[c])]; if (only && !n[only]) only = '';
   const left = $('cats').scrollLeft; show('cats', have.length > 1);
-  $('cats').replaceChildren(...['', ...have].map(c => el('button', { 'aria-pressed': String(only === c), on: () => { only = c; draw(); } }, c ? c + ' ' + n[c] : 'All'))); $('cats').scrollLeft = left;
-  $('list').replaceChildren(...items.filter(i => !only || catOf(i) === only).map(i => {
-    const [s, k] = status(i, seen), b = el('button', { on: () => go(i.id), 'data-id': i.id }, glyph(catOf(i)), el('span', {}, el('b', {}, title(i)), el('small', {}, el('em', { cls: k }, s), ' \u00b7 ' + (ex(i) ? 'Example' : [APP.people && i.h.by, when(i.h.at)].filter(Boolean).join(', '))))); return el('li', {}, b); }));
-  const mine = items.filter(i => !ex(i)); $('empty').textContent = key && !mine.length ? 'Nothing of yours yet. Next time something bothers you, tap the button and say it.' : ''; show('empty', !!$('empty').textContent);
+  $('cats').replaceChildren(...['', ...have].map(c => el('button', { 'aria-pressed': String(only === c), on: () => { only = c; draw(); } }, c ? (c === '*' ? 'Ideas' : c) + ' ' + n[c] : 'All'))); $('cats').scrollLeft = left;
+  $('list').replaceChildren(...items.filter(inView).map(i => {
+    const [s, k] = status(i, seen), b = el('button', { on: () => go(i.id), 'data-id': i.id }, glyph(catOf(i)), el('span', {}, el('b', {}, title(i)), el('small', {}, isIdea(i) ? 'Idea \u00b7 ' : '', el('em', { cls: k }, s), ' \u00b7 ' + (ex(i) ? 'Example' : [APP.people && i.h.by, when(i.h.at)].filter(Boolean).join(', '))))); return el('li', {}, b); }));
+  const mine = items.filter(i => !ex(i)); $('empty').textContent = key && !mine.length ? 'Nothing of yours yet. ' + APP.empty : ''; show('empty', !!$('empty').textContent);
 }
 function note(key, bad, me, items, tip) {
   const t = $('note'), put = (b, p, go, fn, extra) => { t.replaceChildren(el('b', {}, b), el('p', {}, p), ...(extra || []), ...(go ? [el('button', { cls: 'yes', on: fn }, go)] : [])); t.hidden = false; };
@@ -119,11 +119,11 @@ async function view(id) {
 addEventListener('popstate', e => view(e.state && e.state.id)); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('page').hidden) history.back(); });
 const back = (...more) => el('div', { cls: 'back' }, el('button', { on: () => history.back() }, '\u2190 Back'), ...more);
 const http = u => /^https?:\/\//i.test(u || '');
-function report(r) {
+function report(r, idea) {
   const cite = n => { const s = r.sources.find(s => s.n === n); return s && http(s.url) ? el('sup', {}, el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Source ' + n + ': ' + s.title }, String(n))) : ''; };
   const sec = (h, ...k) => k.flat().filter(Boolean).length ? el('section', {}, el('h2', {}, h), ...k) : '', P = t => t ? el('p', {}, t) : '', B = (b, t) => t ? el('p', {}, el('b', {}, b + ' '), t) : '', word = { strong: 'Strong evidence', some: 'Some evidence', weak: 'Weak evidence', good: 'Good', okay: 'Okay', poor: 'Poor' };
   return [el('div', { cls: 'call' }, el('h2', {}, r.verdict.call), P(r.verdict.why)),
-    sec('The problem', B('Who has it.', r.problem.who), B('How common.', r.problem.how_common), B('Why it happens.', r.problem.why_it_happens)),
+    sec(idea ? 'The problem it solves' : 'The problem', B('Who has it.', r.problem.who), B('How common.', r.problem.how_common), B('Why it happens.', r.problem.why_it_happens)),
     sec('What research says', r.research.map(f => el('div', { cls: 'find' }, el('span', { cls: 'tag ' + f.strength }, word[f.strength]), el('p', {}, f.finding, cite(f.source))))),
     sec('What already exists', r.existing.map(e => el('div', { cls: 'find' }, el('h3', {}, e.name, cite(e.source)), el('p', { cls: 'soft' }, [e.maker, e.price].filter(Boolean).join(', ')), el('span', { cls: 'tag ' + e.rating }, word[e.rating]), P(e.good), B('But:', e.bad)))),
     sec('The gap', P(r.gap)),
@@ -147,21 +147,22 @@ async function page(id, soft) {
   const y = p.scrollTop, spots = [...p.querySelectorAll('details')].map(d => d.open), r = i.c.report, change = async (ch) => { await Box.edit(id, ch); p.dataset.sum = ''; await page(id); await draw(); push(); };
   p.dataset.sum = sum; if (r) { const seen = await Box.get('seen') || {}; if (seen[id] !== i.c.d) { seen[id] = i.c.d; await Box.set('seen', seen); } }
   const sel = el('select', { 'aria-label': 'Category', onchange: () => { sel.blur(); change({ h: { cat: sel.value } }); } }, ...(catOf(i) ? [] : [el('option', { value: '' }, 'Pick a category')]), ...APP.cats.map(c => el('option', { value: c, selected: c === catOf(i) }, c)));
+  const kind = APP.ideas && !ex(i) ? el('select', { 'aria-label': 'Trouble or idea', onchange: () => { kind.blur(); change({ h: { kind: kind.value } }); } }, ...(i.h.kind || i.c.kind ? [] : [el('option', { value: '' }, 'Trouble or idea?')]), ...[['trouble', 'Trouble'], ['idea', 'Idea']].map(([v, t]) => el('option', { value: v, selected: v === (i.h.kind || i.c.kind) }, t))) : '';
   const more = el('textarea', { rows: 3, 'aria-label': 'Add a thought', placeholder: ex(i) ? '' : 'Something else you noticed, or an idea' }), raw = el('textarea', { rows: 4, 'aria-label': 'What was said', defaultValue: i.h.raw }), [s, k] = status(i, { [id]: i.c.d }), st = i.c.st || stage(i);
   const nudge = st && !ex(i) ? el('div', { cls: 'tip' }, el('b', { cls: k }, s), el('p', {}, i.c.st === 'stuck' ? i.c.err : i.c.st ? 'You can close the app. It carries on.' : !brain ? 'Connect Claude and it takes it from here.' : brain === 'plan' ? 'Claude picks it up on its next visit.' : 'It starts in a moment.'), i.c.st === 'stuck' ? el('button', { cls: 'yes', on: () => change(i.c.title ? { h: { again: Math.max(Date.now(), i.c.d + 1) } } : { h: { words: Math.max(Date.now(), i.c.w + 1), again: Math.max(Date.now(), i.h.again + 1) } }) }, 'Try again') : !brain && !i.c.st ? el('button', { cls: 'yes', on: () => { history.replaceState({ id: 'settings' }, '', '#settings'); view('settings'); } }, 'Connect Claude') : '') : '';
   const copy = el('button', { cls: 'wide', on: () => give(plain(i), title(i), copy) }, 'Send or copy it'), bin = el('button', { cls: 'wide bad', on: async () => { if (bin.dataset.sure) { await Box.edit(id, { gone: 1 }); history.back(); push(); } else { bin.dataset.sure = 1; bin.textContent = 'Tap again to delete it' + (APP.people ? ' for both of you' : ''); setTimeout(() => { delete bin.dataset.sure; bin.textContent = 'Delete'; }, 4000); } } }, 'Delete');
-  p.replaceChildren(back(), el('h1', {}, title(i)), el('p', { cls: 'meta' }, ex(i) ? 'A worked example, so you can see what comes back. ' : [i.h.by, when(i.h.at), i.c.age].filter(Boolean).join(', ') + ' ', sel),
+  p.replaceChildren(back(), el('h1', {}, title(i)), el('p', { cls: 'meta' }, ex(i) ? 'A worked example, so you can see what comes back. ' : [i.h.by, when(i.h.at), i.c.age].filter(Boolean).join(', ') + ' ', kind, kind ? ' ' : '', sel),
     i.h.statement || i.c.statement ? el('p', { cls: 'lead' }, i.h.statement || i.c.statement) : '', i.c.idea ? el('div', { cls: 'idea' }, el('b', {}, 'Your idea. '), i.c.idea) : '',
     i.more.length ? el('div', {}, i.more.map(m => el('div', { cls: 'said' }, m.text, el('small', {}, [m.by, when(m.at)].filter(Boolean).join(', '))))) : '',
     ex(i) ? '' : el('details', {}, el('summary', {}, 'What was said'), raw, el('div', { cls: 'pair' }, el('button', { cls: 'yes', on: () => { const v = raw.value.trim(); if (v && v !== i.h.raw) { raw.blur(); raw.defaultValue = raw.value; change({ h: { raw: v, words: Math.max(Date.now(), i.c.w + 1) } }); } } }, 'Fix the words'))),
-    nudge ? el('div', { style: 'margin-top:18px' }, nudge) : '', ...(r ? report(r) : []),
+    nudge ? el('div', { style: 'margin-top:18px' }, nudge) : '', ...(r ? report(r, isIdea(i)) : []),
     ...(ex(i) ? [] : [el('h2', {}, 'Add a thought'), el('div', { style: 'margin-top:10px' }, more), el('button', { cls: 'wide yes', on: () => { const v = more.value.trim(); if (!v) return more.focus(); more.value = ''; more.blur(); change({ more: v, h: { words: Math.max(Date.now(), i.c.w + 1) } }); } }, 'Add it'),
       r && !stage(i) && !i.c.st ? el('button', { cls: 'wide', on: () => change({ h: { again: Math.max(Date.now(), i.c.d + 1) } }) }, 'Research it again') : '']), copy, bin);
   [...p.querySelectorAll('details')].forEach((d, n) => { d.open = !!spots[n]; }); p.scrollTop = y;
 }
 async function setup() {
   const p = $('page'), key = await Box.get('key'), conn = await Box.get('conn'), ck = await Box.get('claude'), me = await Box.get('me'); brain = await Box.get('brain') || '';
-  const link = location.origin + '/#k=' + key + (conn ? '&c=' + conn : ''), url = conn ? location.origin + '/mcp/' + conn : '';
+  const link = location.origin + '/#k=' + key + (conn ? '&c=' + conn : ''), url = conn ? (APP.api || location.origin) + '/mcp/' + conn : '';
   const text = `Set up a scheduled task that runs every 3 hours from 9 am to 9 pm, India time. Each time: use the ${APP.name} connector and call next_troubles. If it doesn't answer, wait a minute and try again, because it naps. For each note it returns, do the task it describes, with web search, and save it with the tool it names. Then call next_troubles again, until nothing is waiting or you have finished three reports. Once it's set up, run it now.`;
   const cp = (what, name) => { const b = el('button', { cls: 'wide yes', on: async () => { try { await navigator.clipboard.writeText(what); b.textContent = 'Copied'; } catch { b.textContent = 'Press and hold the text to copy it'; } setTimeout(() => { b.textContent = name; }, 2000); } }, name); return b; };
   const who = el('input', { value: me || '', maxLength: 40, autocomplete: 'given-name', onchange: () => Box.set('me', who.value.trim()) }), k = el('input', { type: 'password', autocomplete: 'off', placeholder: 'sk-ant-\u2026', 'aria-label': 'Claude API key' }), said = el('p', { cls: 'soft', role: 'status' }, ck ? 'A key is saved on this phone.' : '');

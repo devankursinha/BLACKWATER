@@ -11,8 +11,8 @@
   async function edit(id, ch) { const i = await one(id); if (!i) return; if (ch.gone) { i.gone = 1; i.more = []; i.c = blankC(); i.h.raw = '-'; } if (ch.h) Object.assign(i.h, ch.h); if (ch.more) i.more.push({ id: nid(), by: await get('me') || '', at: Date.now(), text: ch.more }); i.h.u = Math.max(Date.now(), i.h.u + 1); i.dirty = 1; await put(i); return i; }
   async function take(list) { let n = 0; for (const s of list || []) { const l = await one(s.id); if (l && l.dirty) { l.c = s.c.u >= l.c.u ? s.c : l.c; if (s.gone) { l.gone = 1; } if (s.h.u > l.h.u) l.h = s.h; for (const m of s.more) if (!l.more.some(o => o.id === m.id)) l.more.push(m); await put(l); } else if (!l || JSON.stringify([l.gone, l.h, l.c, l.more]) !== JSON.stringify([s.gone, s.h, s.c, s.more])) { await put({ id: s.id, gone: s.gone, h: s.h, c: s.c, more: s.more, dirty: 0 }); n++; } } return n; }
   async function call(items) {
-    const h = { 'content-type': 'application/json', accept: 'application/json', 'x-key': await get('key') }, ck = await get('claude'); if (typeof ck === 'string') h['x-claude'] = ck;
-    const r = await fetch('/api/sync', { method: 'POST', headers: h, body: JSON.stringify({ epoch: await get('epoch'), seq: await get('seq'), items: items.map(({ id, gone, h, c, more }) => ({ id, gone, h, c, more })) }) });
+    const ck = await get('claude');
+    const r = await fetch('{{api}}/api/sync', { method: 'POST', headers: { 'content-type': 'text/plain', accept: 'application/json' }, body: JSON.stringify({ key: await get('key'), ...(typeof ck === 'string' ? { claude: ck } : {}), epoch: await get('epoch'), seq: await get('seq'), items: items.map(({ id, gone, h, c, more }) => ({ id, gone, h, c, more })) }) });
     if (r.status === 401) { await set('bad', 1); throw new Error('key'); }
     const j = await r.json(); if (!j || !j.ok || !j.epoch) throw new Error('not taken'); await set('bad', 0);
     if (j.claude) { await set('brain', j.claude); await set('brainAt', Date.now()); } else if (ck === '' || Date.now() - (await get('brainAt') || 0) > 8 * 864e5) await set('brain', '');   // the server forgets after a nap, Claude does not

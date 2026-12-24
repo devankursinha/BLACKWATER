@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="{{color}}">
+{{rules}}
 <title>{{name}}</title>
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/{{theme}}-192.png">
 <link rel="apple-touch-icon" href="/{{theme}}-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +21,7 @@
     <button id="rec" aria-pressed="false" aria-label="Record a note"><i></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="mic"><rect x="18" y="8" width="12" height="20" rx="6"/><path d="M12 23a12 12 0 0 0 24 0M24 35v6"/></g><rect class="end" x="13" y="13" width="22" height="22" rx="5" stroke="none"/></svg></button>
     <p id="hear" role="status" aria-live="polite">{{ask}}</p>
     <div class="opts"><button id="lang" aria-label="Language you speak in"></button><button id="type">Type it instead</button></div>
-    <form id="typed" hidden><textarea id="words" rows="3" aria-label="Your note" placeholder="Say what happened, in your own words"></textarea><div><button type="button" id="no">Cancel</button><button class="yes">Keep it</button></div></form>
+    <form id="typed" hidden><textarea id="words" rows="3" aria-label="Your note" placeholder="{{hint}}"></textarea><div><button type="button" id="no">Cancel</button><button class="yes">Keep it</button></div></form>
   </header>
   <main>
     <div id="note" class="tip" hidden></div>
@@ -31,7 +32,7 @@
   </main>
 </div>
 <article id="page" hidden></article>
-<script>const APP={theme:'{{theme}}',name:'{{name}}',ask:'{{ask}}',people:{{people}},cats:{{cats}}}</script>
+<script>const APP={api:'{{api}}',theme:'{{theme}}',name:'{{name}}',ask:'{{ask}}',empty:'{{empty}}',people:{{people}},ideas:{{ideas}},cats:{{cats}}}</script>
 <script src="/store.js"></script>
 <script src="/app.js"></script>
 </body>
