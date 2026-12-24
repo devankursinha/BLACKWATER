@@ -1,8 +1,8 @@
 # Ideabed
 
-A tiny app for an Android phone. It shows up in the share menu; tap it and the link is kept.
+A small app for an Android phone. It shows up in the share menu; tap it and the link is kept. Open it and everything kept is on a map: subjects are pieces of land, ideas are drawings standing on them.
 
-- The phone holds the real list, so nothing is lost if the server sleeps or restarts.
-- The server only passes links on: it keeps them in memory and writes them to its private log, a line starting `REELS`.
-- After every restart the phone sends its list again, so the log always has a full, recent copy.
-- `KEY_SHA256` is the SHA-256 of the private key in the install link. Without the key nobody can read or add.
+- **The phone holds everything**: the shares, the marks and the sorted book. The map opens at once, even offline. If the server ever forgets, the phone hands it all back.
+- **The server** passes things on, keeps a copy in the Key Value store, and gives Claude a place to sort: `look` and `save` as a connector at `/mcp/<key>`, or the same two on a plain page at `/desk/<key>`.
+- **The book** (`book.sealed`) is what each share is, its subject, and what it says about its owner. It is encrypted, because this code can be public.
+- Settings: `KEY_SHA256` (the key in the install link), `CONN_SHA256` (Claude's key), `BOOK_KEY` (opens the book), `KV_URL`.

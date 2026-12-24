@@ -52,19 +52,29 @@
     await put(item); return { item, again: false };
   }
 
-  async function post(key, items) {
-    const r = await fetch('/api/items', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'x-key': key }, body: JSON.stringify({ items: items.map(({ id, url, note, at, n, gone }) => ({ id, url, note, at, n, gone })) }) });
+  async function post(key, items, marks) {
+    const r = await fetch('/api/items', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'x-key': key }, body: JSON.stringify({ items: items.map(({ id, url, note, at, n, gone }) => ({ id, url, note, at, n, gone })), marks }) });
     if (r.status === 401) { await set('bad', 1); throw new Error('key'); }
     const j = await r.json();              // the "waking up" page is not JSON, so it can never count as sent
     if (!j || !j.ok || !j.boot) throw new Error('not taken');
     return j;
+  }
+  /* What was planted, let grow or let go: the newest word wins, on whichever side it was said. */
+  async function marked(m) { if (!m) return; const mine = (await get('marks')) || {}; let ch = false; for (const k in m) if (!mine[k] || m[k].at > mine[k].at) { mine[k] = m[k]; ch = true; } if (ch) await set('marks', mine); }
+  async function mark(id, v) { const m = (await get('marks')) || {}; m[id] = v; await set('marks', m); }
+  /* The sorted book lives on the phone too, so the map opens at once, even offline. */
+  async function books(key, rev) {
+    if (!Number.isFinite(rev)) return; const mine = await get('book'), have = mine ? mine.rev : 0; if (rev === have) return;
+    const h = { accept: 'application/json', 'x-key': key };
+    if (rev > have) { const r = await fetch('/api/book', { headers: h }); if (r.ok) { const b = await r.json(); if (b && b.rev && Array.isArray(b.ideas)) await set('book', b); } }
+    else await fetch('/api/book', { method: 'POST', headers: { ...h, 'content-type': 'application/json' }, body: JSON.stringify(mine) });
   }
   async function send() {
     const key = await get('key'); if (!key) return 'nokey';
     const seen = await get('boot'), list = await all();
     const first = list.filter(i => !i.sent).slice(0, 500);
     if (!first.length && !g.window) return 'none';
-    const j = await post(key, first);
+    const j = await post(key, first, (await get('marks')) || {});
     await set('bad', 0); if (j.list) await set('list', j.list);
     for (const i of first) { const now = (await tx('items', 'readonly', s => s.get(i.id))); if (now && now.at === i.at && now.gone === i.gone) { now.sent = 1; await put(now); } }
     if (j.boot !== seen) {                 // the server has slept since: give it the whole list again
@@ -72,8 +82,9 @@
       if (rest.length) await post(key, rest);
       await set('boot', j.boot);
     }
+    await marked(j.marks); await books(key, j.bookRev);
     return 'ok';
   }
   const up = () => (g.navigator && navigator.locks ? navigator.locks.request('reels-up', send) : send());
-  g.Reels = { all, get, set, put, add, read, up };
+  g.Reels = { all, get, set, put, add, read, up, mark };
 })(self);
