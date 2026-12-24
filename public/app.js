@@ -53,15 +53,17 @@ function back() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (location.pathname === '/saved') {
+    const h = location.hash.match(/^#s=(.*)$/); let again = q.get('again');
+    if (h) { let g = {}; try { g = JSON.parse(decodeURIComponent(h[1])); } catch (e) {} history.replaceState(null, '', '/saved'); const r = await Reels.add(g.title, g.text, g.url); if (!r) { history.replaceState(null, '', '/'); show('home', true); await draw(); $('state').textContent = 'There was no link in that one.'; return; } again = r.again; }
     const items = await Reels.all(), n = items.filter(i => !i.gone && i.at >= weekStart(Date.now())).length;
-    $('word').textContent = q.get('again') ? 'Already had it' : 'Saved';
+    $('word').textContent = again ? 'Already had it' : 'Saved';
     $('count').textContent = n === 1 ? 'First one this week' : n + ' this week';
     show('saved', true); $('saved').onclick = back;
     push(); setTimeout(back, 1300);
     return;
   }
   show('home', true); await draw();
-  if (q.get('empty') || q.get('early')) { $('state').textContent = q.get('early') ? 'Reels was still setting up. Share that one again.' : 'There was no link in that one.'; history.replaceState(null, '', '/'); } else push();
+  if (q.get('empty')) { $('state').textContent = 'There was no link in that one.'; history.replaceState(null, '', '/'); } else push();
 })();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (!$('home').hidden) draw(); });
 addEventListener('appinstalled', () => { ask = null; show('install', false); $('s1').textContent = 'Done'; $('s2').textContent = 'Reels is on this phone. Go share something.'; });

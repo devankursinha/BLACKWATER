@@ -54,8 +54,18 @@ http.createServer((req, res) => {
     });
     return;
   }
-  // Only reached if the phone's own copy of the app has not taken over yet.
-  if (p === '/share') { req.resume(); return send(res, 303, '', 'text/plain', { location: '/?early=1' }); }
+  // Only reached if the phone's own copy of the app has not taken over yet: hand the share back to the page, which keeps it.
+  if (p === '/share') {
+    const parts = []; let size = 0;
+    req.on('data', d => { size += d.length; if (size < 60000) parts.push(d); });
+    req.on('end', () => {
+      const raw = Buffer.concat(parts).toString('utf8'), got = {};
+      for (const k of ['title', 'text', 'url']) { const m = raw.match(new RegExp('name="' + k + '"[^]*?\\r\\n\\r\\n([^]*?)\\r\\n--')); if (m) got[k] = m[1].slice(0, 2000); }
+      send(res, 303, '', 'text/plain', { location: '/saved#s=' + encodeURIComponent(JSON.stringify(got)) });
+    });
+    return;
+  }
+  if (p === '/sw.js') console.log('phone app fetched its offline copy');
   const f = files[p];
   if (!f || (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, 'Not here', 'text/plain');
   send(res, 200, req.method === 'HEAD' ? '' : f.body, f.type);
