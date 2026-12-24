@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id), show = (id, on) => { $(id).hidden = !on; };
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, android = /Android/i.test(navigator.userAgent), ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let ask = null, only = '', open = '', settings = false, state = '', brain = '', going = false, again = false, from = null;
+let ask = null, only = '', open = '', settings = false, state = '', brain = '', going = false, again = false, from = null, drawn = '';
 
 /* every word on screen goes in as text, never as markup */
 function el(tag, a, ...kids) {
@@ -36,7 +36,12 @@ function status(i, seen) {
 const live = async () => (await Box.all()).filter(i => !i.gone).sort((a, b) => ex(a) - ex(b) || b.h.at - a.h.at);
 async function draw() {
   const [key, bad, me, items, seen, tip] = await Promise.all([Box.get('key'), Box.get('bad'), Box.get('me'), live(), Box.get('seen'), Box.get('tip')]); brain = await Box.get('brain') || '';
-  $('rec').disabled = !key; note(key, bad, me, items, tip);
+  $('rec').disabled = !key; const sum = JSON.stringify([!key, bad, me, tip, !!ask, brain, only, seen, new Date().toDateString(), items.map(i => [i.id, i.h, i.c.title, i.c.cat, i.c.st, i.c.w, i.c.d])]), same = sum === drawn; drawn = sum;
+  if (!same) rows(key, bad, me, items, seen, tip); const wait = (await Box.all()).filter(i => i.dirty).length; $('state').textContent = !key || !wait ? '' : state === 'going' ? 'Sending\u2026' : wait + (wait === 1 ? ' note is' : ' notes are') + ' on this phone only. ' + (navigator.onLine ? 'Trying again shortly.' : 'It goes when you are back online.');
+  if (open) page(open, true);
+}
+function rows(key, bad, me, items, seen, tip) {
+  note(key, bad, me, items, tip);
   const n = {}; for (const i of items) { const c = catOf(i); if (c) n[c] = (n[c] || 0) + 1; }
   const have = APP.cats.filter(c => n[c]); if (only && !n[only]) only = '';
   const left = $('cats').scrollLeft; show('cats', have.length > 1);
@@ -44,8 +49,6 @@ async function draw() {
   $('list').replaceChildren(...items.filter(i => !only || catOf(i) === only).map(i => {
     const [s, k] = status(i, seen), b = el('button', { on: () => go(i.id), 'data-id': i.id }, glyph(catOf(i)), el('span', {}, el('b', {}, title(i)), el('small', {}, el('em', { cls: k }, s), ' \u00b7 ' + (ex(i) ? 'Example' : [APP.people && i.h.by, when(i.h.at)].filter(Boolean).join(', '))))); return el('li', {}, b); }));
   const mine = items.filter(i => !ex(i)); $('empty').textContent = key && !mine.length ? 'Nothing of yours yet. Next time something bothers you, tap the button and say it.' : ''; show('empty', !!$('empty').textContent);
-  const wait = (await Box.all()).filter(i => i.dirty).length; $('state').textContent = !key || !wait ? '' : state === 'going' ? 'Sending\u2026' : wait + (wait === 1 ? ' note is' : ' notes are') + ' on this phone only. ' + (navigator.onLine ? 'Trying again shortly.' : 'It goes when you are back online.');
-  if (open) page(open, true);
 }
 function note(key, bad, me, items, tip) {
   const t = $('note'), put = (b, p, go, fn, extra) => { t.replaceChildren(el('b', {}, b), el('p', {}, p), ...(extra || []), ...(go ? [el('button', { cls: 'yes', on: fn }, go)] : [])); t.hidden = false; };
