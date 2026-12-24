@@ -1,0 +1,16 @@
+{
+  "name": "small-troubles",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Say what is wrong. It gets written up, sorted and researched.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "redis": "^6.4.0"
+  }
+}

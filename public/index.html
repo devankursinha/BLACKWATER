@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-app="{{theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="{{color}}">
+<title>{{name}}</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/{{theme}}-192.png">
+<link rel="apple-touch-icon" href="/{{theme}}-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{short}}">
+<link rel="stylesheet" href="/look.css">
+</head>
+<body>
+<div id="home">
+  <header>
+    <div class="bar"><b>{{name}}</b><button id="cog" aria-label="Connect Claude and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></div>
+    <h1 id="line">{{line}}</h1>
+    <button id="rec" aria-pressed="false" aria-label="Record a note"><i></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="mic"><rect x="18" y="8" width="12" height="20" rx="6"/><path d="M12 23a12 12 0 0 0 24 0M24 35v6"/></g><rect class="end" x="13" y="13" width="22" height="22" rx="5" stroke="none"/></svg></button>
+    <p id="hear" role="status" aria-live="polite">{{ask}}</p>
+    <div class="opts"><button id="lang" aria-label="Language you speak in"></button><button id="type">Type it instead</button></div>
+    <form id="typed" hidden><textarea id="words" rows="3" aria-label="Your note" placeholder="Say what happened, in your own words"></textarea><div><button type="button" id="no">Cancel</button><button class="yes">Keep it</button></div></form>
+  </header>
+  <main>
+    <div id="note" class="tip" hidden></div>
+    <div id="cats" class="scroll" role="group" aria-label="Show a category"></div>
+    <ul id="list"></ul>
+    <p id="empty" hidden></p>
+    <p id="state" role="status"></p>
+  </main>
+</div>
+<article id="page" hidden></article>
+<script>const APP={theme:'{{theme}}',name:'{{name}}',ask:'{{ask}}',people:{{people}},cats:{{cats}}}</script>
+<script src="/store.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

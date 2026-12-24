@@ -1,0 +1,206 @@
+{
+ "id": "example-1",
+ "h": {
+  "by": "Example",
+  "at": 1798089000000,
+  "raw": "She keeps kicking the blanket off at night, then wakes up at four, cold and crying.",
+  "u": 1
+ },
+ "c": {
+  "title": "Blanket gets kicked off at night",
+  "statement": "Children of about 2 to 5 kick their blanket off while asleep and wake up cold before dawn. A parent has to get up and cover them again, so nobody sleeps through.",
+  "idea": "",
+  "cat": "Sleep",
+  "age": "2 to 5 years",
+  "w": 1798089000000,
+  "d": 1798089000000,
+  "u": 1,
+  "report": {
+   "verdict": {
+    "call": "Improve what exists",
+    "why": "Wearable blankets already solve this for babies, and doctors like them. The open space is the child of 2 to 5 who walks, uses the toilet at night and lives in an Indian home where winter is short. Start by testing one simple suit, not a range."
+   },
+   "problem": {
+    "who": "Children of about 2 to 5 who sleep in a bed or with their parents, in homes without heating. The parent who keeps getting up to cover them has the problem too.",
+    "how_common": "I found no survey that counts it. Shops and sleep sites treat blanket kicking as normal in toddlers, but that is not proof of how many families are bothered by it.",
+    "why_it_happens": "Small children roll and turn a lot in their sleep, and a loose blanket only stays put if the sleeper stays still. The room is also coldest near dawn, hours after bedtime clothes were chosen."
+   },
+   "research": [
+    {
+     "finding": "For babies, American paediatric advice prefers a wearable blanket or layers of clothing to loose bedding, because loose bedding can cover the face.",
+     "strength": "strong",
+     "source": 1
+    },
+    {
+     "finding": "A study of 46 children aged 10 to 12 found that sleep was best in rooms around 22 to 23°C, and that cold rooms hurt sleep more than warm ones did. It is small, and the children were older than yours.",
+     "strength": "weak",
+     "source": 2
+    },
+    {
+     "finding": "Parents of 152 young babies chose about twice as much covering in a 15°C room as in a 25°C one, and the babies stayed comfortable. One fixed warmth will not suit a whole Indian winter.",
+     "strength": "some",
+     "source": 3
+    },
+    {
+     "finding": "Sleep sacks tend to run out at around 2 years, or about 40 inches tall. After that, families go back to blankets.",
+     "strength": "some",
+     "source": 4
+    }
+   ],
+   "existing": [
+    {
+     "name": "0.6 TOG cotton sleep sack, 0 to 4 years",
+     "maker": "Malabar Baby",
+     "price": "about ₹3,500 to ₹3,700",
+     "good": "Made in India from light organic cotton, and it goes up to age 4.",
+     "bad": "Closed at the feet, so a child who walks can trip. The price is high for something used a few months a year.",
+     "rating": "okay",
+     "source": 5
+    },
+    {
+     "name": "1.5 TOG cotton sleeping bag, 0 to 36 months",
+     "maker": "M&S India",
+     "price": "₹2,499, marked down to ₹990",
+     "good": "Pure cotton with a covered zip, from a name parents trust.",
+     "bad": "Stops at 3 years, and it was sold out when I looked.",
+     "rating": "okay",
+     "source": 6
+    },
+    {
+     "name": "SleepSack Toddler, up to 3T",
+     "maker": "Halo",
+     "price": "about C$40 in Canada",
+     "good": "The foot openings flip over, so toes can be covered or free. This is the closest to what you want.",
+     "bad": "Ends at about 45 inches. I did not find it sold directly in India.",
+     "rating": "good",
+     "source": 7
+    },
+    {
+     "name": "Sleep sack with feet, 2T to 4T",
+     "maker": "BeesBublo",
+     "price": "about $15 to $20 in the US",
+     "good": "Has legs, so a child can walk to the toilet. Cheap.",
+     "bad": "One thin warmth only. The page has few reviews to judge it by.",
+     "rating": "okay",
+     "source": 8
+    }
+   ],
+   "gap": "I found nothing sold in India that has free feet, fits past age 4, can be made warmer or cooler, and costs about what a good pair of pyjamas costs.",
+   "ideas": [
+    {
+     "name": "The dawn suit",
+     "how": "A soft cotton suit with two legs and open feet, so the child can walk. A second, light quilted vest snaps on at the chest and back. Use the suit alone on mild nights and add the vest in January. A long zip runs from the neck to one knee, so a sleepy child can be at the toilet in seconds.",
+     "materials": [
+      {
+       "what": "Cotton interlock knit, 180 to 220 gsm",
+       "why": "Soft, stretches as they roll, and copes with hot washing.",
+       "watch": "Ask for shrinkage results. Cotton can shrink enough to make the neck tight."
+      },
+      {
+       "what": "Muslin quilted over thin cotton wadding, for the vest",
+       "why": "Warm on the chest and tummy but still light.",
+       "watch": "Keep it light. Weighted sleepwear is not advised for small children."
+      },
+      {
+       "what": "Nylon coil zip with a fabric guard at the chin",
+       "why": "Smooth, and it will not scratch.",
+       "watch": "The puller must not come off. It is a choking risk."
+      }
+     ],
+     "cost": "Not worked out. I found no maker's quote. The M&S bag above is made by a knitwear firm in Tiruppur, so a sample quote from that town is the place to start.",
+     "better_because": "It fits the years that sleep sacks skip, and one purchase covers both mild and cold nights."
+    },
+    {
+     "name": "Longer pyjama top that cannot ride up",
+     "how": "A thick pyjama top that joins the trousers with four snaps at the waist, so the back and tummy stay covered however much they turn. Much simpler to make, and it sells as clothing.",
+     "materials": [
+      {
+       "what": "Cotton fleece or thermal knit",
+       "why": "Cheap, and parents already know it.",
+       "watch": "Use snaps that pass a pull test."
+      }
+     ],
+     "cost": "Not worked out, but it should be close to ordinary winter pyjamas.",
+     "better_because": "Nobody has to be taught what it is. It may solve most of the problem for a lot less money."
+    }
+   ],
+   "safety": [
+    "The European rule for sleep bags, EN 16781, was rewritten in 2026. It covers neck openings, zips, small parts and warmth, and it bans weighted designs. It was written for cots, so a suit for a 4 year old may need clothing rules instead.",
+    "Neck and armholes: too big and a small child can slip down inside, too tight and it presses on the throat. Size it by height, not only by age.",
+    "Too much heat is a bigger danger than a little cold, above all under age 1. Say clearly on the label which room temperature each layer is for.",
+    "No hoods, no cords and no loose decorations."
+   ],
+   "defend": {
+    "level": "easy to copy",
+    "why": "Wearable blankets have been patented for decades, including one with a built-in crotch and a diagonal opening. A basic suit cannot be protected. Your edge would be the fit data for Indian children, the snap-on layer, the brand and the trust of parents. This is a first look, not legal advice."
+   },
+   "next": [
+    "This week, sew a snap-on quilted vest onto pyjamas you already own and try it for five nights. Write down how often you get up.",
+    "Ask ten parents of 2 to 5 year olds what they do at 4 am in January. Do not mention your idea until the end.",
+    "If at least six of them get up most nights, ask a knitwear maker in Tiruppur to quote for ten samples in two sizes."
+   ],
+   "unsure": [
+    "How many Indian families are really bothered by this. Nothing I found counts it.",
+    "The exact claims and the status of the closest patent. I found it, but could not open its full page.",
+    "Whether the Halo toddler sack is sold by anyone in India. I looked at shop pages, not in stores."
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "title": "Pediatricians on sleep sacks, quoting the American Academy of Pediatrics (Loulou Lollipop, a sleep sack maker)",
+     "url": "https://louloulollipop.com/blogs/resources/is-it-safe-to-use-a-sleep-sack-every-night-pediatricians-weigh-in"
+    },
+    {
+     "n": 2,
+     "title": "Bedroom temperature, family income and children's sleep (journal study)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10081498/"
+    },
+    {
+     "n": 3,
+     "title": "How much wrapping do babies need at night? Archives of Disease in Childhood, 1993",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/8215517/"
+    },
+    {
+     "n": 4,
+     "title": "Sleep sack safety, Cleveland Clinic",
+     "url": "https://health.clevelandclinic.org/sleep-sack-safety"
+    },
+    {
+     "n": 5,
+     "title": "Malabar Baby 0.6 TOG sleep sack, All Things Baby",
+     "url": "https://allthingsbaby.com/collections/toddler-starter-pack/products/malabar-baby-0-6-tog-organic-cotton-sleep-sack-lightweight-wearable-blanket-for-newborns-infants-toddlers-ultra-soft-unisex-baby-sleeping-bag-greenwich"
+    },
+    {
+     "n": 6,
+     "title": "Peter Rabbit 1.5 TOG sleeping bag, M&S India",
+     "url": "https://www.marksandspencer.in/pure-cotton-peter-rabbit%E2%84%A2-1.5-tog-sleeping-bag-0-36-mths/p/P60595743.html"
+    },
+    {
+     "n": 7,
+     "title": "Halo SleepSack Toddler, Well.ca",
+     "url": "https://well.ca/products/halo-sleepsack-toddler-dragons_214833.html"
+    },
+    {
+     "n": 8,
+     "title": "BeesBublo toddler sleep sacks with feet, Walmart",
+     "url": "https://www.walmart.com/ip/2276423435"
+    },
+    {
+     "n": 9,
+     "title": "What changed in EN 16781:2026, Intertek",
+     "url": "https://www.intertek.com/products-retail/insight-bulletins/2026/1555-en-16781-2026-childrens-sleep-bags-changes/"
+    },
+    {
+     "n": 10,
+     "title": "Wearable blanket, US patent 9204673",
+     "url": "https://patents.google.com/patent/US9204673"
+    },
+    {
+     "n": 11,
+     "title": "M&S sleeping bag made in Tiruppur",
+     "url": "https://www.marksandspencer.in/pure-cotton-star-print-1.5-tog-sleeping-bag-0-3-yrs/p/P60611648.html"
+    }
+   ]
+  }
+ }
+}
