@@ -1,0 +1,9 @@
+{
+  "name": "reel-box",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Share a link from the phone, two taps, and it is kept",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
