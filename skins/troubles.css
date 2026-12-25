@@ -48,7 +48,7 @@ h1,h2,h3{letter-spacing:0}
 /* the red dot: pale until the microphone is truly open, then red, and its ring swells with every word heard */
 #dot{display:none;--e:0}[data-mood=up] #dot{display:block;position:relative;width:15px;height:15px;margin:-22px 0 15px;border-radius:50%;background:#cfc6e2;transition:background .2s}
 [data-mood=up] #dot.on{background:#fb4b5b;animation:on 1.7s ease-in-out infinite}@keyframes on{50%{background:#ff8791}}
-#dot::before{content:"";position:absolute;inset:-13px;border-radius:50%;background:rgba(251,75,91,.30);opacity:calc(var(--e)*1.6);transform:scale(calc(.45 + var(--e)*.75))}
+#dot::before{content:"";position:absolute;inset:-13px;border-radius:50%;background:rgba(251,75,91,.30);opacity:calc(var(--e)*1.6);transform:scale(calc(.45 + var(--e)*.6))}
 @media (prefers-reduced-motion:reduce){#dot::before{transform:scale(.8)}}
 
 /* typing: the ball makes room for the keyboard */

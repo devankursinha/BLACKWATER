@@ -91,26 +91,26 @@ async function bloop() {
 }
 if (APP.soft) {
   const cv = el('canvas', { 'aria-hidden': 'true' }); $('rec').prepend(cv); dot = el('b', { id: 'dot', 'aria-hidden': 'true' }); $('rec').after(dot);
-  const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), awake = ['#ffe3b4', '#ffcba8', '#ffaa9e', '#f493b0', '#cc92d2'].map(rgb), asleep = ['#ffeec0', '#ffdfb4', '#ffcab6', '#f3b8cb', '#cfb3e2'].map(rgb), N = 28;
+  const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), awake = ['#fff0cd', '#ffdcc0', '#ffc3b6', '#fab3c9', '#dfb4e4'].map(rgb), asleep = ['#fff5d8', '#ffe9cc', '#ffdbce', '#f8cedb', '#e0ccee'].map(rgb), N = 28;
   const tint = (st, a) => { const u = Math.min(3.999, Math.max(0, (.5 + .5 * (.46 * Math.cos(a) + .62 * Math.sin(a)) / .772) * 4)), k = u | 0; return 'rgb(' + st[k].map((v, j) => Math.round(v + (st[k + 1][j] - v) * (u - k))).join(' ') + ')'; };
-  const hairs = Array.from({ length: N }, (_, b) => Array.from({ length: 46 }, () => ({ a: (b + Math.random()) / N * 6.2832, l: .35 + .65 * Math.random(), w: Math.random() * 2 - 1 })));
+  const hairs = Array.from({ length: N }, (_, b) => Array.from({ length: 120 }, () => ({ a: (b + Math.random()) / N * 6.2832, l: Math.random() ** 1.6, w: Math.random() + Math.random() - 1, r: 1.02 + .08 * Math.random() })));
   coat = { cv, g: cv.getContext('2d'), hairs, day: hairs.map((_, b) => tint(awake, (b + .5) / N * 6.2832)), night: hairs.map((_, b) => tint(asleep, (b + .5) / N * 6.2832)), bumps: [0, 0, 0, 0] };
 }
 function puff(n) { if (!APP.soft) return; aim = Math.min(1, aim + n); coat.bumps = coat.bumps.map((v, k) => (v + 1.2 + Math.random() * 1.8 * (k % 2 ? -1 : 1))); if (!ticking) { then = performance.now(); ticking = requestAnimationFrame(tick); } }
-function felt(n) { if (APP.soft) for (let k = 0; k < Math.min(n, 5); k++) setTimeout(puff, k * 105, .5); }              // words land in clumps, so each one gets its own beat
+function felt(n) { if (APP.soft) for (let k = 0; k < Math.min(n, 5); k++) setTimeout(puff, k * 130, .42); }              // words land in clumps, so each one gets its own beat
 function tick(now) {
-  const dt = Math.min(.05, (now - then) / 1000), up = aim > puffed; then = now; puffed += (aim - puffed) * (1 - Math.exp(-dt / (up ? .055 : .3))); aim *= Math.exp(-dt / .42); turn += dt * (1.2 + 5 * puffed);
+  const dt = Math.min(.05, (now - then) / 1000), up = aim > puffed; then = now; puffed += (aim - puffed) * (1 - Math.exp(-dt / (up ? .13 : .5))); aim *= Math.exp(-dt / .45); turn += dt * (.8 + 1.4 * puffed);
   const over = puffed < .006 && aim < .006; if (over) puffed = aim = 0; dot.style.setProperty('--e', puffed.toFixed(3));
-  const { cv, g, hairs, bumps } = coat, wide = cv.clientWidth * Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(wide)) cv.width = cv.height = Math.round(wide);
+  const { cv, g, hairs, bumps } = coat, wide = cv.clientWidth * Math.min(1.5, devicePixelRatio || 1); if (cv.width !== Math.round(wide)) cv.width = cv.height = Math.round(wide);
   g.clearRect(0, 0, cv.width, cv.height); if (over) { ticking = 0; return; } ticking = requestAnimationFrame(tick); if (still.matches) return;
-  const m = cv.width / 2, R = cv.width * .2576, px = R / 100, shade = document.body.dataset.mood === 'type' ? coat.night : coat.day; g.lineCap = 'round';
-  const wave = a => .66 + .09 * Math.sin(2 * a + bumps[0] + turn * .6) + .13 * Math.sin(4 * a - bumps[1] - turn) + .16 * Math.sin(7 * a + bumps[2] + turn * 1.3) + .13 * Math.sin(11 * a - bumps[3] - turn * 2);
+  const m = cv.width / 2, R = cv.width * .2576, px = R / 100, lift = puffed ** .7, shade = document.body.dataset.mood === 'type' ? coat.night : coat.day; g.lineCap = 'round';
+  const wave = a => .86 + .08 * Math.sin(3 * a + bumps[0] * .3 + turn) + .06 * Math.sin(5 * a - bumps[1] * .3 - turn * 1.4);          // almost even all round: down, not a sound meter
   hairs.forEach((lot, b) => {
     g.strokeStyle = shade[b];
-    for (const [part, width, see] of [[1, .9, .55], [.62, 1.7, .5]]) {
-      g.beginPath(); g.lineWidth = width * px; g.globalAlpha = see;
+    for (const [part, width, see] of [[1, .55, .62], [.6, .85, .5]]) {
+      g.beginPath(); g.lineWidth = width * px; g.globalAlpha = see * Math.min(1, puffed * 2.5);
       for (const h of lot) {
-        const long = R * (.16 + puffed * .74 * Math.max(.1, wave(h.a)) * (.45 + .75 * h.l)) * part, lean = h.w * .22 + .30 * puffed * Math.sin(turn * 1.7 + h.a * 4), x = Math.cos(h.a), y = Math.sin(h.a), r = R * .9, X = m + x * r, Y = m + y * r, e = h.a + lean, E = h.a + lean * .3;
+        const long = R * (.02 + lift * .175 * wave(h.a) * (.45 + .75 * h.l)) * part, lean = .42 * Math.sin(h.a * 3 + 1 + turn * .5) + h.w * .34 + .07 * Math.sin(turn * 1.6 + h.a * 6), r = R * h.r, X = m + Math.cos(h.a) * r, Y = m + Math.sin(h.a) * r, e = h.a + lean, E = h.a - lean * .5;
         g.moveTo(X, Y); g.quadraticCurveTo(X + Math.cos(E) * long * .55, Y + Math.sin(E) * long * .55, X + Math.cos(e) * long, Y + Math.sin(e) * long);
       }
       g.stroke();
