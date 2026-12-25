@@ -74,6 +74,49 @@ let last = 0; setInterval(async () => { if (document.hidden || going || talking)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let talking = false, rec = null, base = '', heard = '', quiet = 0, fails = 0, lang = 'en-IN';
 const mood = m => { if (APP.soft) document.body.dataset.mood = m; }, still = matchMedia('(prefers-reduced-motion:reduce)');
 function nudge(e, frames, ms) { if (APP.soft && e && e.animate && !still.matches) e.animate(frames, { duration: ms, easing: 'cubic-bezier(.3,1.500,.5,1)' }); }
+
+/* you are heard: a bloop, a red dot, and fur that stands up. A phone lends its microphone to one listener at a time, and an iPhone can go deaf if a sound
+   plays while it listens. So the bloop ends before the microphone opens, and the fur follows the words as they are heard, never a second microphone. */
+let opening = 0, dot = null, coat = null, puffed = 0, aim = 0, turn = 0, ticking = 0, then = 0;
+async function bloop() {
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return; let c;
+  try {
+    c = new C(); if (c.state !== 'running') await c.resume(); const t = c.currentTime + .01;
+    for (const [at, from, to, long, loud] of [[0, 340, 430, .06, .12], [.05, 400, 940, .16, .30]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(from, t + at); o.frequency.exponentialRampToValueAtTime(to, t + at + long * .7);
+      g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(loud, t + at + .014); g.gain.exponentialRampToValueAtTime(loud * .65, t + at + long * .55); g.gain.exponentialRampToValueAtTime(.0001, t + at + long); o.connect(g).connect(c.destination); o.start(t + at); o.stop(t + at + long + .02);
+      if (at) await new Promise(r => { o.onended = r; });
+    }
+  } catch {} try { await c.close(); } catch {}
+}
+if (APP.soft) {
+  const cv = el('canvas', { 'aria-hidden': 'true' }); $('rec').prepend(cv); dot = el('b', { id: 'dot', 'aria-hidden': 'true' }); $('rec').after(dot);
+  const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), awake = ['#ffe3b4', '#ffcba8', '#ffaa9e', '#f493b0', '#cc92d2'].map(rgb), asleep = ['#ffeec0', '#ffdfb4', '#ffcab6', '#f3b8cb', '#cfb3e2'].map(rgb), N = 28;
+  const tint = (st, a) => { const u = Math.min(3.999, Math.max(0, (.5 + .5 * (.46 * Math.cos(a) + .62 * Math.sin(a)) / .772) * 4)), k = u | 0; return 'rgb(' + st[k].map((v, j) => Math.round(v + (st[k + 1][j] - v) * (u - k))).join(' ') + ')'; };
+  const hairs = Array.from({ length: N }, (_, b) => Array.from({ length: 46 }, () => ({ a: (b + Math.random()) / N * 6.2832, l: .35 + .65 * Math.random(), w: Math.random() * 2 - 1 })));
+  coat = { cv, g: cv.getContext('2d'), hairs, day: hairs.map((_, b) => tint(awake, (b + .5) / N * 6.2832)), night: hairs.map((_, b) => tint(asleep, (b + .5) / N * 6.2832)), bumps: [0, 0, 0, 0] };
+}
+function puff(n) { if (!APP.soft) return; aim = Math.min(1, aim + n); coat.bumps = coat.bumps.map((v, k) => (v + 1.2 + Math.random() * 1.8 * (k % 2 ? -1 : 1))); if (!ticking) { then = performance.now(); ticking = requestAnimationFrame(tick); } }
+function felt(n) { if (APP.soft) for (let k = 0; k < Math.min(n, 5); k++) setTimeout(puff, k * 105, .5); }              // words land in clumps, so each one gets its own beat
+function tick(now) {
+  const dt = Math.min(.05, (now - then) / 1000), up = aim > puffed; then = now; puffed += (aim - puffed) * (1 - Math.exp(-dt / (up ? .055 : .3))); aim *= Math.exp(-dt / .42); turn += dt * (1.2 + 5 * puffed);
+  const over = puffed < .006 && aim < .006; if (over) puffed = aim = 0; dot.style.setProperty('--e', puffed.toFixed(3));
+  const { cv, g, hairs, bumps } = coat, wide = cv.clientWidth * Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(wide)) cv.width = cv.height = Math.round(wide);
+  g.clearRect(0, 0, cv.width, cv.height); if (over) { ticking = 0; return; } ticking = requestAnimationFrame(tick); if (still.matches) return;
+  const m = cv.width / 2, R = cv.width * .2576, px = R / 100, shade = document.body.dataset.mood === 'type' ? coat.night : coat.day; g.lineCap = 'round';
+  const wave = a => .66 + .09 * Math.sin(2 * a + bumps[0] + turn * .6) + .13 * Math.sin(4 * a - bumps[1] - turn) + .16 * Math.sin(7 * a + bumps[2] + turn * 1.3) + .13 * Math.sin(11 * a - bumps[3] - turn * 2);
+  hairs.forEach((lot, b) => {
+    g.strokeStyle = shade[b];
+    for (const [part, width, see] of [[1, .9, .55], [.62, 1.7, .5]]) {
+      g.beginPath(); g.lineWidth = width * px; g.globalAlpha = see;
+      for (const h of lot) {
+        const long = R * (.16 + puffed * .74 * Math.max(.1, wave(h.a)) * (.45 + .75 * h.l)) * part, lean = h.w * .22 + .30 * puffed * Math.sin(turn * 1.7 + h.a * 4), x = Math.cos(h.a), y = Math.sin(h.a), r = R * .9, X = m + x * r, Y = m + y * r, e = h.a + lean, E = h.a + lean * .3;
+        g.moveTo(X, Y); g.quadraticCurveTo(X + Math.cos(E) * long * .55, Y + Math.sin(E) * long * .55, X + Math.cos(e) * long, Y + Math.sin(e) * long);
+      }
+      g.stroke();
+    }
+  });
+}
 const say = s => { $('hear').textContent = s; }, low = s => s.toLowerCase();
 function gather(results) {                                                                // some Android phones repeat the whole sentence with each new word
   const done = []; let tail = '';
@@ -86,20 +129,21 @@ function gather(results) {                                                      
 const words = () => (base + ' ' + heard).replace(/\s+/g, ' ').trim();
 function listen() {
   rec = new SR(); const me = rec; let began = Date.now(), got = false; rec.lang = lang; rec.continuous = true; rec.interimResults = true;
-  rec.onresult = e => { if (me !== rec) return; got = true; fails = 0; quiet = Date.now(); const was = words(); heard = gather([...e.results]); say(words()); if (words() !== was) nudge($('rec').firstElementChild, [{ scale: '1' }, { scale: '1.05 .97' }, { scale: '1' }], 320); Box.set('draft', words()).catch(() => {}); };
+  rec.onresult = e => { if (me !== rec) return; got = true; fails = 0; quiet = Date.now(); const was = words(); heard = gather([...e.results]); say(words()); if (words() !== was) felt(Math.max(1, words().split(' ').length - was.split(' ').length)); Box.set('draft', words()).catch(() => {}); };
   rec.onerror = e => { if (me === rec && ['not-allowed', 'service-not-allowed', 'language-not-supported', 'audio-capture'].includes(e.error)) finish(e.error); };
   rec.onend = () => { if (me !== rec) return; if (!talking) return finish(); base = words(); heard = ''; if (!got && Date.now() - began < 1500 && ++fails > 3) return finish('silent'); setTimeout(() => { if (talking && me === rec) try { listen(); } catch { finish('silent'); } }, 120); };
-  let up = false; rec.onstart = rec.onaudiostart = () => { up = true; }; if (ios && standalone) setTimeout(() => { if (me === rec && talking && !up && !got) finish('service-not-allowed'); }, 2500);
+  let up = false; rec.onstart = rec.onaudiostart = () => { up = true; if (me === rec && dot) dot.className = 'on'; }; rec.onsoundstart = rec.onspeechstart = () => { if (me === rec) puff(.35); }; if (ios && standalone) setTimeout(() => { if (me === rec && talking && !up && !got) finish('service-not-allowed'); }, 2500);
   rec.start();
 }
 function start() {
   if (talking) return stop(); if (!SR) return typing('Tap the mic on your keyboard and talk, or type.');
   talking = true; base = heard = ''; fails = 0; quiet = Date.now(); $('rec').setAttribute('aria-pressed', 'true'); $('rec').setAttribute('aria-label', 'Stop and keep it'); say(APP.soft ? 'I\u2019m listening' : 'Listening. Tap again when you are done.'); show('typed', false); mood('up'); if (APP.soft) scrollTo(0, 0);
-  try { listen(); } catch { finish('silent'); }
+  const go = () => { opening = 0; try { listen(); } catch { finish('silent'); } }; if (!APP.soft) return go();
+  const mine = opening = Date.now(); Promise.race([bloop(), new Promise(r => setTimeout(r, 500))]).then(() => { if (opening === mine && talking) go(); });
 }
-function stop() { if (!talking) return; talking = false; const r = rec; try { r.stop(); } catch {} setTimeout(() => { if (rec === r) finish(); }, 1600); }
+function stop() { if (!talking) return; if (opening) { opening = 0; return finish(); } talking = false; const r = rec; try { r.stop(); } catch {} setTimeout(() => { if (rec === r) finish(); }, 1600); }
 async function finish(why) {
-  const r = rec; if (!r && !talking) return; rec = null; talking = false; try { r.abort(); } catch {} $('rec').setAttribute('aria-pressed', 'false'); $('rec').setAttribute('aria-label', 'Record a note'); const w = words(); base = heard = ''; mood(w ? 'glad' : '');
+  const r = rec; if (!r && !talking) return; rec = null; talking = false; opening = 0; if (dot) dot.className = ''; try { r.abort(); } catch {} $('rec').setAttribute('aria-pressed', 'false'); $('rec').setAttribute('aria-label', 'Record a note'); const w = words(); base = heard = ''; mood(w ? 'glad' : '');
   if (w) { await keep(w); return; } await Box.set('draft', '');
   if (why === 'not-allowed' && !ios) return say('The microphone is off for this app. Allow it in your phone\u2019s settings, or type it.');
   if (why && why !== 'silent') return typing('Tap the mic on your keyboard and talk, or type.'); say('I didn\u2019t catch any words. Try again, or type it.');
@@ -107,16 +151,16 @@ async function finish(why) {
 async function keep(w) { const i = await Box.add(w); await Box.set('draft', ''); say('Kept. ' + (brain ? 'Claude takes it from here.' : 'It\u2019s in your list.')); only = ''; await draw(); push(); if (APP.soft) landed(); return i; }
 let nap = 0;
 function landed() {                                                                       // the note drops out of the ball and into the list
-  const said = $('hear').textContent; mood('glad'); nudge($('rec').firstElementChild, [{ scale: '1' }, { scale: '1.10 .88' }, { scale: '.97 1.04' }, { scale: '1' }], 620);
+  const said = $('hear').textContent; mood('glad'); nudge($('rec').querySelector('i'), [{ scale: '1' }, { scale: '1.10 .88' }, { scale: '.97 1.04' }, { scale: '1' }], 620);
   nudge($('list').firstElementChild, [{ opacity: 0, transform: 'translateY(-26px) scale(.94)' }, { opacity: 1, transform: 'none' }], 520);
   clearTimeout(nap); nap = setTimeout(() => { if (talking) return; mood(''); if ($('hear').textContent === said) say(APP.ask); }, 4500);
 }
 function typing(s) { mood('type'); show('typed', true); $('words').focus(); if (s || APP.soft) say(s || ''); }
 setInterval(() => { if (talking && Date.now() - quiet > 25000) stop(); }, 1000);
-$('rec').onclick = start; $('type').onclick = () => { if (talking) stop(); typing(); }; $('no').onclick = () => { mood(''); show('typed', false); $('words').value = ''; say(APP.ask); };
+$('rec').onclick = start; $('type').onclick = () => { if (talking) stop(); typing(); }; $('words').oninput = () => felt(1); $('no').onclick = () => { mood(''); show('typed', false); $('words').value = ''; say(APP.ask); };
 $('typed').onsubmit = async e => { e.preventDefault(); const v = $('words').value.trim(); if (!v) return $('words').focus(); $('words').value = ''; show('typed', false); await keep(v); };
 const setLang = l => { lang = l; $('lang').textContent = (APP.soft ? '' : 'Speaking ') + (l === 'hi-IN' ? '\u0939\u093f\u0902\u0926\u0940' : 'English'); $('lang').setAttribute('aria-label', l === 'hi-IN' ? 'Speaking Hindi. Tap for English' : 'Speaking English. Tap for Hindi'); };
-$('lang').onclick = async () => { setLang(lang === 'hi-IN' ? 'en-IN' : 'hi-IN'); await Box.set('lang', lang); if (talking) { const w = words(); rec = null; base = w; heard = ''; listen(); } };
+$('lang').onclick = async () => { setLang(lang === 'hi-IN' ? 'en-IN' : 'hi-IN'); await Box.set('lang', lang); if (talking && !opening) { const w = words(); rec = null; base = w; heard = ''; listen(); } };
 
 /* ---------- pages over the list ---------- */
 function go(id) { from = document.activeElement; history.pushState({ id }, '', '#' + (id === 'settings' ? 'settings' : 'note')); view(id); }

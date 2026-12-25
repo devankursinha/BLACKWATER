@@ -26,6 +26,7 @@ h1,h2,h3{letter-spacing:0}
 @keyframes breathe{50%{transform:scale(1.028,1.012) translateY(-1%)}}
 #rec svg{width:100%;stroke:var(--ink);stroke-width:2.6;overflow:visible}#rec svg g{transition:opacity .22s}#rec .up,#rec .glad{opacity:0}
 #rec .up circle,#rec .mo{fill:var(--ink);stroke:none}#rec .up .gl{fill:#fff}
+#rec canvas{position:absolute;inset:-25%;width:150%;height:150%;pointer-events:none}
 #rec:disabled{opacity:.55}#rec:active{scale:.95}
 #hear{margin-top:14px;min-height:1.5em;font-size:18px}
 .opts{gap:10px;margin-top:10px;transition:opacity .3s}
@@ -36,13 +37,19 @@ h1,h2,h3{letter-spacing:0}
 [data-mood=up] #rec i::after{opacity:1}[data-mood=up] #rec i{animation-duration:2.8s!important}
 [data-mood=up] #rec{scale:1.1;translate:0 -46px}
 [data-mood=up] #rec .nap,[data-mood=glad] #rec .nap{opacity:0}[data-mood=up] #rec .up,[data-mood=glad] #rec .glad{opacity:1}
-[data-mood=up] #rec .up{animation:blink 4.6s infinite;transform-origin:50% 49%}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}
+[data-mood=up] #rec .up circle{animation:blink 4.6s infinite;transform-origin:50% 49%}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}
 [data-mood=up] :is(#line,.bar button){opacity:0;pointer-events:none}[data-mood=up] #line{translate:0 -14px}
 [data-mood=up] .opts #type{display:none}[data-mood=up] #home header{display:flex;flex-direction:column;align-items:center;min-height:100dvh}[data-mood=up] .bar{width:100%}[data-mood=up] .opts{order:2;margin-top:18px}
 [data-mood=up] #hear{font:600 24px/1.32 var(--head);max-width:22ch;margin-top:0;max-height:calc(1.32em*8);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 [data-mood=up] header::after{content:"Tap me when you\2019re done";order:1;margin-top:14px;color:var(--soft)}
 [data-mood=up] main{opacity:0;translate:0 60px;pointer-events:none}
 [data-mood=glad] #rec i::after{opacity:.55}
+
+/* the red dot: pale until the microphone is truly open, then red, and its ring swells with every word heard */
+#dot{display:none;--e:0}[data-mood=up] #dot{display:block;position:relative;width:15px;height:15px;margin:-22px 0 15px;border-radius:50%;background:#cfc6e2;transition:background .2s}
+[data-mood=up] #dot.on{background:#fb4b5b;animation:on 1.7s ease-in-out infinite}@keyframes on{50%{background:#ff8791}}
+#dot::before{content:"";position:absolute;inset:-13px;border-radius:50%;background:rgba(251,75,91,.30);opacity:calc(var(--e)*1.6);transform:scale(calc(.45 + var(--e)*.75))}
+@media (prefers-reduced-motion:reduce){#dot::before{transform:scale(.8)}}
 
 /* typing: the ball makes room for the keyboard */
 [data-mood=type] #home header{position:relative}[data-mood=type] #rec{width:112px}[data-mood=type] :is(#line,.opts,#hear:empty){display:none}[data-mood=type] #rec .nap{opacity:0}[data-mood=type] #rec .up{opacity:1;translate:0 2px}
