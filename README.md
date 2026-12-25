@@ -13,3 +13,7 @@ One engine, two separate apps. `APP=troubles` is for two people who share a list
 - Install link: `https://<app>/#k=<list key>&c=<connector key>`
 - Claude, route one: `https://<server>/mcp/<connector key>` added to Claude as a custom connector, plus a scheduled task.
 - Claude, route two: an API key typed into the app. It stays on that phone and in the server's memory, never in storage or logs.
+
+## The look
+
+`public/look.css` is shared. A file in `skins/` named after an app is added on top of it, so `skins/troubles.css` changes Small Troubles and leaves Itch alone. Files in `public/` that start with `troubles-` or `itch-` go only to that app. `python3 art/ball.py` (from inside `art/`) combs the fuzzy ball, and `python3 icons.py` draws the home screen icons. The fonts are Baloo 2, Mukta, Nunito and Young Serif, all under the SIL Open Font License.

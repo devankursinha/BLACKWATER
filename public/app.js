@@ -17,7 +17,7 @@ const G = {
   '': 'M7 12h.01M12 12h.01M17 12h.01' };
 function glyph(c) {
   const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), b = document.createElementNS(N, 'path'), p = document.createElementNS(N, 'path');
-  s.setAttribute('viewBox', '0 0 44 44'); s.setAttribute('class', 'glyph'); s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('viewBox', '0 0 44 44'); s.setAttribute('class', APP.soft ? 'glyph ' + (APP.tints[APP.cats.indexOf(c)] || 'plain') : 'glyph'); s.setAttribute('aria-hidden', 'true');
   b.setAttribute('d', 'M22 1c13 0 21 8 21 21s-9 21-21 21S1 35 1 21 9 1 22 1z'); b.setAttribute('fill', 'var(--fill)');
   p.setAttribute('d', G[c] || G['']); p.setAttribute('transform', 'translate(10 10)'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', G[c] ? '1.7' : '3'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
   s.append(b, p); return s;
@@ -25,7 +25,7 @@ function glyph(c) {
 const when = t => { const d = new Date(t), n = new Date(), days = Math.round((new Date(n).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return days === 0 ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : days === 1 ? 'Yesterday' : d.toLocaleDateString([], { day: 'numeric', month: 'short', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' } : {}) }); };
 const title = i => i.h.title || i.c.title || (i.h.raw.length > 90 ? i.h.raw.slice(0, 88).trim() + '\u2026' : i.h.raw), catOf = i => i.h.cat || i.c.cat, isIdea = i => APP.ideas && (i.h.kind || i.c.kind) === 'idea', inView = i => !only || (only === '*' ? isIdea(i) : catOf(i) === only);
 const stage = i => !i.c.title || i.c.w < i.h.words ? 'write' : !i.c.report || i.c.d < i.h.again ? 'research' : '';
-const ex = i => i.h.by === 'Example';
+const ex = i => i.h.by === 'Example', who = i => ex(i) ? 'Example' : [APP.people && i.h.by, when(i.h.at)].filter(Boolean).join(', ');
 function status(i, seen) {
   if (i.c.st === 'writing') return ['Claude is writing it up', 'pulse']; if (i.c.st === 'looking') return ['Claude is researching it', 'pulse']; if (i.c.st === 'stuck') return ['Needs a look', 'stuck'];
   const s = stage(i); if (s === 'write') return [brain ? 'Waiting for Claude' : 'Noted', '']; if (s === 'research') return [i.c.report ? 'Report ready, a new one is coming' : brain ? 'Written up, research is next' : 'Written up', ''];
@@ -47,15 +47,16 @@ function rows(key, bad, me, items, seen, tip) {
   const left = $('cats').scrollLeft; show('cats', have.length > 1);
   $('cats').replaceChildren(...['', ...have].map(c => el('button', { 'aria-pressed': String(only === c), on: () => { only = c; draw(); } }, c ? (c === '*' ? 'Ideas' : c) + ' ' + n[c] : 'All'))); $('cats').scrollLeft = left;
   $('list').replaceChildren(...items.filter(inView).map(i => {
-    const [s, k] = status(i, seen), b = el('button', { on: () => go(i.id), 'data-id': i.id }, glyph(catOf(i)), el('span', {}, el('b', {}, title(i)), el('small', {}, isIdea(i) ? 'Idea \u00b7 ' : '', el('em', { cls: k }, s), ' \u00b7 ' + (ex(i) ? 'Example' : [APP.people && i.h.by, when(i.h.at)].filter(Boolean).join(', '))))); return el('li', {}, b); }));
+    const [s, k] = status(i, seen), b = el('button', { on: () => go(i.id), 'data-id': i.id }, glyph(catOf(i)), el('span', {}, el('b', {}, title(i)), APP.soft ? el('small', {}, isIdea(i) ? el('i', {}, 'Idea') : '', el('em', { cls: k }, s), el('span', {}, who(i))) : el('small', {}, isIdea(i) ? 'Idea \u00b7 ' : '', el('em', { cls: k }, s), ' \u00b7 ' + who(i)))); return el('li', {}, b); }));
   const mine = items.filter(i => !ex(i)); $('empty').textContent = key && !mine.length ? 'Nothing of yours yet. ' + APP.empty : ''; show('empty', !!$('empty').textContent);
 }
 function note(key, bad, me, items, tip) {
   const t = $('note'), put = (b, p, go, fn, extra) => { t.replaceChildren(el('b', {}, b), el('p', {}, p), ...(extra || []), ...(go ? [el('button', { cls: 'yes', on: fn }, go)] : [])); t.hidden = false; };
   if (t.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
   if (!key || bad) { const f = el('input', { id: 'paste', placeholder: 'https://\u2026', inputMode: 'url', autocomplete: 'off', 'aria-label': 'The link you were sent' }); return put(bad ? 'This link no longer matches' : 'This phone is not linked yet', 'Open the link you were sent, or paste it here.' + (bad ? ' Your notes are safe on this phone.' : ''), 'Link this phone', async () => { const m = f.value.match(/#(.*k=[\w-]{16,80}.*)$/); if (!m) { f.focus(); return; } f.blur(); await linked('#' + m[1]); await draw(); push(); }, [f]); }
-  if (!standalone && tip !== 'browser') return put('Put it on your home screen', ask ? 'Then it opens like any other app.' : ios ? 'In Safari, tap Share, then Add to Home Screen. Open it from there next time.' : 'In Chrome, open the menu at the top right and tap Add to Home screen, then Install.', ask ? 'Install' : 'I\u2019ll use it here', async () => { if (ask) { const a = ask; ask = null; a.prompt(); await a.userChoice; } else await Box.set('tip', 'browser'); draw(); });
-  if (APP.people && !me) { const f = el('input', { id: 'who', placeholder: 'Your first name', autocomplete: 'given-name', maxLength: 40, 'aria-label': 'Your first name' }); return put('Who is this?', 'So you can both see who noticed what.', 'That\u2019s me', async () => { const v = f.value.trim(); if (v) { await Box.set('me', v); f.blur(); draw(); } else f.focus(); }, [f]); }
+  const nameless = APP.people && !me, early = APP.soft && !ios;                          // an iPhone's home screen copy keeps its own notes, so there it still comes first
+  if (!standalone && tip !== 'browser' && !(early && (nameless || !items.some(i => !ex(i))))) return put('Put it on your home screen', ask ? 'Then it opens like any other app.' : ios ? 'In Safari, tap Share, then Add to Home Screen. Open it from there next time.' : 'In Chrome, open the menu at the top right and tap Add to Home screen, then Install.', ask ? 'Install' : 'I\u2019ll use it here', async () => { if (ask) { const a = ask; ask = null; a.prompt(); await a.userChoice; } else await Box.set('tip', 'browser'); draw(); });
+  if (nameless) { const f = el('input', { id: 'who', placeholder: 'Your first name', autocomplete: 'given-name', maxLength: 40, 'aria-label': 'Your first name' }); return put(APP.soft ? 'What\u2019s your name?' : 'Who is this?', 'So you can both see who noticed what.', 'That\u2019s me', async () => { const v = f.value.trim(); if (v) { await Box.set('me', v); f.blur(); draw(); } else f.focus(); }, [f]); }
   if (!brain && items.some(i => !ex(i))) return put('Claude is not connected yet', 'Your notes are safe. Connect Claude and it writes them up and researches them.', 'Connect Claude', () => go('settings'));
   t.hidden = true;
 }
@@ -71,6 +72,8 @@ let last = 0; setInterval(async () => { if (document.hidden || going || talking)
 
 /* ---------- talking ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let talking = false, rec = null, base = '', heard = '', quiet = 0, fails = 0, lang = 'en-IN';
+const mood = m => { if (APP.soft) document.body.dataset.mood = m; }, still = matchMedia('(prefers-reduced-motion:reduce)');
+function nudge(e, frames, ms) { if (APP.soft && e && e.animate && !still.matches) e.animate(frames, { duration: ms, easing: 'cubic-bezier(.3,1.500,.5,1)' }); }
 const say = s => { $('hear').textContent = s; }, low = s => s.toLowerCase();
 function gather(results) {                                                                // some Android phones repeat the whole sentence with each new word
   const done = []; let tail = '';
@@ -83,7 +86,7 @@ function gather(results) {                                                      
 const words = () => (base + ' ' + heard).replace(/\s+/g, ' ').trim();
 function listen() {
   rec = new SR(); const me = rec; let began = Date.now(), got = false; rec.lang = lang; rec.continuous = true; rec.interimResults = true;
-  rec.onresult = e => { if (me !== rec) return; got = true; fails = 0; quiet = Date.now(); heard = gather([...e.results]); say(words()); Box.set('draft', words()).catch(() => {}); };
+  rec.onresult = e => { if (me !== rec) return; got = true; fails = 0; quiet = Date.now(); const was = words(); heard = gather([...e.results]); say(words()); if (words() !== was) nudge($('rec').firstElementChild, [{ scale: '1' }, { scale: '1.05 .97' }, { scale: '1' }], 320); Box.set('draft', words()).catch(() => {}); };
   rec.onerror = e => { if (me === rec && ['not-allowed', 'service-not-allowed', 'language-not-supported', 'audio-capture'].includes(e.error)) finish(e.error); };
   rec.onend = () => { if (me !== rec) return; if (!talking) return finish(); base = words(); heard = ''; if (!got && Date.now() - began < 1500 && ++fails > 3) return finish('silent'); setTimeout(() => { if (talking && me === rec) try { listen(); } catch { finish('silent'); } }, 120); };
   let up = false; rec.onstart = rec.onaudiostart = () => { up = true; }; if (ios && standalone) setTimeout(() => { if (me === rec && talking && !up && !got) finish('service-not-allowed'); }, 2500);
@@ -91,22 +94,28 @@ function listen() {
 }
 function start() {
   if (talking) return stop(); if (!SR) return typing('Tap the mic on your keyboard and talk, or type.');
-  talking = true; base = heard = ''; fails = 0; quiet = Date.now(); $('rec').setAttribute('aria-pressed', 'true'); $('rec').setAttribute('aria-label', 'Stop and keep it'); say('Listening. Tap again when you are done.'); show('typed', false);
+  talking = true; base = heard = ''; fails = 0; quiet = Date.now(); $('rec').setAttribute('aria-pressed', 'true'); $('rec').setAttribute('aria-label', 'Stop and keep it'); say(APP.soft ? 'I\u2019m listening' : 'Listening. Tap again when you are done.'); show('typed', false); mood('up'); if (APP.soft) scrollTo(0, 0);
   try { listen(); } catch { finish('silent'); }
 }
 function stop() { if (!talking) return; talking = false; const r = rec; try { r.stop(); } catch {} setTimeout(() => { if (rec === r) finish(); }, 1600); }
 async function finish(why) {
-  const r = rec; if (!r && !talking) return; rec = null; talking = false; try { r.abort(); } catch {} $('rec').setAttribute('aria-pressed', 'false'); $('rec').setAttribute('aria-label', 'Record a note'); const w = words(); base = heard = '';
+  const r = rec; if (!r && !talking) return; rec = null; talking = false; try { r.abort(); } catch {} $('rec').setAttribute('aria-pressed', 'false'); $('rec').setAttribute('aria-label', 'Record a note'); const w = words(); base = heard = ''; mood(w ? 'glad' : '');
   if (w) { await keep(w); return; } await Box.set('draft', '');
   if (why === 'not-allowed' && !ios) return say('The microphone is off for this app. Allow it in your phone\u2019s settings, or type it.');
   if (why && why !== 'silent') return typing('Tap the mic on your keyboard and talk, or type.'); say('I didn\u2019t catch any words. Try again, or type it.');
 }
-async function keep(w) { const i = await Box.add(w); await Box.set('draft', ''); say('Kept. ' + (brain ? 'Claude takes it from here.' : 'It\u2019s in your list.')); only = ''; await draw(); push(); return i; }
-function typing(s) { show('typed', true); $('words').focus(); if (s) say(s); }
+async function keep(w) { const i = await Box.add(w); await Box.set('draft', ''); say('Kept. ' + (brain ? 'Claude takes it from here.' : 'It\u2019s in your list.')); only = ''; await draw(); push(); if (APP.soft) landed(); return i; }
+let nap = 0;
+function landed() {                                                                       // the note drops out of the ball and into the list
+  const said = $('hear').textContent; mood('glad'); nudge($('rec').firstElementChild, [{ scale: '1' }, { scale: '1.10 .88' }, { scale: '.97 1.04' }, { scale: '1' }], 620);
+  nudge($('list').firstElementChild, [{ opacity: 0, transform: 'translateY(-26px) scale(.94)' }, { opacity: 1, transform: 'none' }], 520);
+  clearTimeout(nap); nap = setTimeout(() => { if (talking) return; mood(''); if ($('hear').textContent === said) say(APP.ask); }, 4500);
+}
+function typing(s) { mood('type'); show('typed', true); $('words').focus(); if (s || APP.soft) say(s || ''); }
 setInterval(() => { if (talking && Date.now() - quiet > 25000) stop(); }, 1000);
-$('rec').onclick = start; $('type').onclick = () => { if (talking) stop(); typing(); }; $('no').onclick = () => { show('typed', false); $('words').value = ''; say(APP.ask); };
+$('rec').onclick = start; $('type').onclick = () => { if (talking) stop(); typing(); }; $('no').onclick = () => { mood(''); show('typed', false); $('words').value = ''; say(APP.ask); };
 $('typed').onsubmit = async e => { e.preventDefault(); const v = $('words').value.trim(); if (!v) return $('words').focus(); $('words').value = ''; show('typed', false); await keep(v); };
-const setLang = l => { lang = l; $('lang').textContent = l === 'hi-IN' ? 'Speaking \u0939\u093f\u0902\u0926\u0940' : 'Speaking English'; $('lang').setAttribute('aria-label', l === 'hi-IN' ? 'Speaking Hindi. Tap for English' : 'Speaking English. Tap for Hindi'); };
+const setLang = l => { lang = l; $('lang').textContent = (APP.soft ? '' : 'Speaking ') + (l === 'hi-IN' ? '\u0939\u093f\u0902\u0926\u0940' : 'English'); $('lang').setAttribute('aria-label', l === 'hi-IN' ? 'Speaking Hindi. Tap for English' : 'Speaking English. Tap for Hindi'); };
 $('lang').onclick = async () => { setLang(lang === 'hi-IN' ? 'en-IN' : 'hi-IN'); await Box.set('lang', lang); if (talking) { const w = words(); rec = null; base = w; heard = ''; listen(); } };
 
 /* ---------- pages over the list ---------- */
@@ -117,22 +126,23 @@ async function view(id) {
   p.replaceChildren(); p.dataset.sum = ''; p.hidden = false; p.scrollTop = 0; document.body.style.overflow = 'hidden'; $('home').inert = true; settings ? await setup() : await page(id); const b = p.querySelector('.back button'); if (b) b.focus({ preventScroll: true });
 }
 addEventListener('popstate', e => view(e.state && e.state.id)); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('page').hidden) history.back(); });
-const back = (...more) => el('div', { cls: 'back' }, el('button', { on: () => history.back() }, '\u2190 Back'), ...more);
+const back = (...more) => el('div', { cls: 'back' }, el('button', { on: () => history.back() }, APP.soft ? 'Back' : '\u2190 Back'), ...more);
 const http = u => /^https?:\/\//i.test(u || '');
 function report(r, idea) {
   const cite = n => { const s = r.sources.find(s => s.n === n); return s && http(s.url) ? el('sup', {}, el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Source ' + n + ': ' + s.title }, String(n))) : ''; };
-  const sec = (h, ...k) => k.flat().filter(Boolean).length ? el('section', {}, el('h2', {}, h), ...k) : '', P = t => t ? el('p', {}, t) : '', B = (b, t) => t ? el('p', {}, el('b', {}, b + ' '), t) : '', word = { strong: 'Strong evidence', some: 'Some evidence', weak: 'Weak evidence', good: 'Good', okay: 'Okay', poor: 'Poor' };
-  return [el('div', { cls: 'call' }, el('h2', {}, r.verdict.call), P(r.verdict.why)),
+  const sec = (h, ...k) => k.flat().filter(Boolean).length ? el('section', {}, el('h2', {}, h), ...k) : '', fold = (h, n, ...k) => !APP.soft ? sec(h, ...k) : k.flat().filter(Boolean).length ? el('details', { cls: 'fold' }, el('summary', {}, el('span', {}, h), n ? el('small', {}, String(n)) : ''), el('div', {}, ...k)) : '', shade = { 'Build it': 'mint', 'Worth a closer look': 'butter', 'Improve what exists': 'peach', 'Already solved': 'sky', 'Leave it': 'lilac' }, P = t => t ? el('p', {}, t) : '', B = (b, t) => t ? el('p', {}, el('b', {}, b + ' '), t) : '', word = { strong: 'Strong evidence', some: 'Some evidence', weak: 'Weak evidence', good: 'Good', okay: 'Okay', poor: 'Poor' };
+  const all = [el('div', { cls: 'call' + (APP.soft ? ' ' + (shade[r.verdict.call] || 'butter') : '') }, el('h2', {}, r.verdict.call), P(r.verdict.why)),
     sec(idea ? 'The problem it solves' : 'The problem', B('Who has it.', r.problem.who), B('How common.', r.problem.how_common), B('Why it happens.', r.problem.why_it_happens)),
-    sec('What research says', r.research.map(f => el('div', { cls: 'find' }, el('span', { cls: 'tag ' + f.strength }, word[f.strength]), el('p', {}, f.finding, cite(f.source))))),
-    sec('What already exists', r.existing.map(e => el('div', { cls: 'find' }, el('h3', {}, e.name, cite(e.source)), el('p', { cls: 'soft' }, [e.maker, e.price].filter(Boolean).join(', ')), el('span', { cls: 'tag ' + e.rating }, word[e.rating]), P(e.good), B('But:', e.bad)))),
+    fold('What research says', r.research.length, r.research.map(f => el('div', { cls: 'find' }, el('span', { cls: 'tag ' + f.strength }, word[f.strength]), el('p', {}, f.finding, cite(f.source))))),
+    fold('What already exists', r.existing.length, r.existing.map(e => el('div', { cls: 'find' }, el('h3', {}, e.name, cite(e.source)), el('p', { cls: 'soft' }, [e.maker, e.price].filter(Boolean).join(', ')), el('span', { cls: 'tag ' + e.rating }, word[e.rating]), P(e.good), B('But:', e.bad)))),
     sec('The gap', P(r.gap)),
     sec(r.ideas.length > 1 ? 'Better ideas' : 'A better idea', r.ideas.map(i => el('div', { cls: 'find' }, el('h3', {}, i.name), P(i.how), B('Why it is better.', i.better_because), i.materials.map(m => el('div', { cls: 'mat' }, el('b', {}, m.what), m.why ? el('div', {}, m.why) : '', m.watch ? el('div', { cls: 'soft' }, 'Watch: ' + m.watch) : '')), B('Rough cost.', i.cost)))),
-    sec('Safety', r.safety.length ? el('ul', { cls: 'dots' }, r.safety.map(s => el('li', {}, s))) : ''),
-    sec('Can it be defended?', r.defend.level ? el('p', {}, el('b', {}, r.defend.level[0].toUpperCase() + r.defend.level.slice(1) + '. '), r.defend.why) : ''),
+    fold('Safety', r.safety.length, r.safety.length ? el('ul', { cls: 'dots' }, r.safety.map(s => el('li', {}, s))) : ''),
+    fold('Can it be defended?', 0, r.defend.level ? el('p', {}, el('b', {}, r.defend.level[0].toUpperCase() + r.defend.level.slice(1) + '. '), r.defend.why) : ''),
     sec('What to do next', r.next.length ? el('ol', {}, r.next.map(s => el('li', {}, s))) : ''),
-    sec('Not sure about', r.unsure.length ? el('ul', { cls: 'dots' }, r.unsure.map(s => el('li', {}, s))) : ''),
-    sec('Sources', r.sources.length ? el('ol', { cls: 'src' }, r.sources.map(s => el('li', { value: s.n || undefined }, el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title)))) : '')];
+    fold('Not sure about', r.unsure.length, r.unsure.length ? el('ul', { cls: 'dots' }, r.unsure.map(s => el('li', {}, s))) : ''),
+    fold('Sources', r.sources.length, r.sources.length ? el('ol', { cls: 'src' }, r.sources.map(s => el('li', { value: s.n || undefined }, el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title)))) : '')].filter(Boolean);
+  return APP.soft ? [...all.filter(e => e.className !== 'fold'), ...all.filter(e => e.className === 'fold')] : all;
 }
 function plain(i) {
   const r = i.c.report, o = [title(i), '', i.h.statement || i.c.statement || i.h.raw]; if (i.c.idea) o.push('', 'Idea: ' + i.c.idea); for (const m of i.more) o.push('', (m.by ? m.by + ': ' : '') + m.text); if (!r) return o.join('\n');

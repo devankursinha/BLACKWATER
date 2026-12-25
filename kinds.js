@@ -16,11 +16,17 @@ const SHAPE = `Reply with one JSON object and nothing after it, wrapped in <repo
 }`;
 const HONEST = `Search the web before you write. Open with the people who have the problem, not with the idea. Only list a product, price, study or patent that you found in a search result, and point each one to its source number. Never invent a source, a number or a review. If the evidence is thin, say so. If something good already exists, say that plainly: a clear "already solved" saves them months. Write in warm, plain English that a busy person can read on a phone. Short sentences. Between 1 and 3 ideas, best first. Between 3 and 6 existing products.`;
 
+// The fuzzy one naps until it is tapped, looks at you while you talk, and smiles when it has kept what you said.
+const FACE = '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="nap"><path d="M29 50c2.500 4 9.500 4 12 0M59 50c2.500 4 9.500 4 12 0"/><path d="M47 60c1.500 1.700 4.500 1.700 6 0"/></g><g class="up"><circle cx="35" cy="49" r="4.600"/><circle cx="65" cy="49" r="4.600"/><circle class="gl" cx="36.700" cy="47.200" r="1.500"/><circle class="gl" cx="66.700" cy="47.200" r="1.500"/><ellipse class="mo" cx="50" cy="61" rx="3.600" ry="3.200"/></g><g class="glad"><path d="M29 51c2.500-5 9.500-5 12 0M59 51c2.500-5 9.500-5 12 0"/><path d="M43 58c3 6 11 6 14 0"/></g></svg>';
+const MIC = '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="mic"><rect x="18" y="8" width="12" height="20" rx="6"/><path d="M12 23a12 12 0 0 0 24 0M24 35v6"/></g><rect class="end" x="13" y="13" width="22" height="22" rx="5" stroke="none"/></svg>';
+
 module.exports = {
   troubles: {
-    name: 'Small Troubles', short: 'Small Troubles', theme: 'troubles', color: '#ffc93c', ink: '#231942',
+    name: 'Small Troubles', short: 'Small Troubles', theme: 'troubles', color: '#e4ebfb', ink: '#3b3358', soft: true,
     line: 'Got a trouble, or an idea?', ask: 'Tap and say it', people: true, ideas: true, empty: 'Next time something bothers you, or an idea comes to you, tap the button and say it.', hint: 'What happened, or your idea, in your own words',
     cats: ['Sleep', 'Feeding', 'Bath and potty', 'Clothes', 'Health', 'Safety', 'Play', 'Learning', 'Feelings', 'Travel', 'School', 'Tidying up', 'For parents', 'Something else'],
+    tints: ['lilac', 'peach', 'sky', 'pink', 'mint', 'butter', 'peach', 'sky', 'pink', 'mint', 'butter', 'lilac', 'peach', 'plain'],
+    face: FACE,
     about: `This list belongs to a couple who note down problems around babies and children, and ideas for products, so that they can design better ones. They live in India and speak English and Hindi, often mixed.`,
     brief: `You research a problem or an idea for a couple who want to design children's products. Look at it as a product designer, a child development specialist and a sceptical investor would.
 - Child development: what do paediatric bodies, journals and child psychology research say about this at the ages that matter? Prefer guidelines, reviews and trials over blogs.
@@ -31,7 +37,7 @@ module.exports = {
 If the note is about illness, injury or a child in danger, say first that a doctor should look at it, and keep the report to products and evidence.`,
   },
   itch: {
-    name: 'Itch', short: 'Itch', theme: 'itch', color: '#0b0d0c', ink: '#0b0d0c',
+    name: 'Itch', short: 'Itch', theme: 'itch', color: '#0b0d0c', ink: '#0b0d0c', soft: false, tints: [], face: MIC,
     line: 'What annoyed you?', ask: 'Tap and say it', people: false, ideas: false, empty: 'Next time something bothers you, tap the button and say it.', hint: 'Say what happened, in your own words',
     cats: ['Home', 'Phone and apps', 'Work', 'Making things', 'Money', 'Getting around', 'City', 'Body', 'People', 'Learning', 'Something else'],
     about: `This list belongs to a curious maker in India who writes down everyday annoyances to train an eye for problems worth solving with code, design or hardware. They speak English and Hindi, often mixed.`,

@@ -18,7 +18,7 @@
   <header>
     <div class="bar"><b>{{name}}</b><button id="cog" aria-label="Connect Claude and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></div>
     <h1 id="line">{{line}}</h1>
-    <button id="rec" aria-pressed="false" aria-label="Record a note"><i></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="mic"><rect x="18" y="8" width="12" height="20" rx="6"/><path d="M12 23a12 12 0 0 0 24 0M24 35v6"/></g><rect class="end" x="13" y="13" width="22" height="22" rx="5" stroke="none"/></svg></button>
+    <button id="rec" aria-pressed="false" aria-label="Record a note"><i></i>{{face}}</button>
     <p id="hear" role="status" aria-live="polite">{{ask}}</p>
     <div class="opts"><button id="lang" aria-label="Language you speak in"></button><button id="type">Type it instead</button></div>
     <form id="typed" hidden><textarea id="words" rows="3" aria-label="Your note" placeholder="{{hint}}"></textarea><div><button type="button" id="no">Cancel</button><button class="yes">Keep it</button></div></form>
@@ -32,7 +32,7 @@
   </main>
 </div>
 <article id="page" hidden></article>
-<script>const APP={api:'{{api}}',theme:'{{theme}}',name:'{{name}}',ask:'{{ask}}',empty:'{{empty}}',people:{{people}},ideas:{{ideas}},cats:{{cats}}}</script>
+<script>const APP={api:'{{api}}',theme:'{{theme}}',name:'{{name}}',ask:'{{ask}}',empty:'{{empty}}',people:{{people}},ideas:{{ideas}},soft:{{soft}},cats:{{cats}},tints:{{tints}}}</script>
 <script src="/store.js"></script>
 <script src="/app.js"></script>
 </body>

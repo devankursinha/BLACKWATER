@@ -1,0 +1,86 @@
+
+/* ---------- Small Troubles: a hazy pastel room, one sleepy fuzzy thing, frosted glass for whatever you can touch ---------- */
+@font-face{font-family:Round;src:url(/troubles-text-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Round;src:url(/troubles-text-700.woff2) format('woff2');font-weight:600 700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+:root{
+  --ink:#3b3358;--soft:#655c85;--bg:#eceafa;--line:rgba(98,84,150,.15);--fill:rgba(255,255,255,.55);--btn:#ffc4b6;--onbtn:#3b3358;--hot:#8a6fd1;--ok:#23704f;--so:#80570a;--no:#a8374a;--r:28px;
+  --glass:rgba(255,255,255,.52);--edge:rgba(255,255,255,.85);--grain:url(/troubles-grain.webp);
+  --haze:radial-gradient(75% 46% at 8% 4%,#cfe2fd 0,rgba(207,226,253,0) 100%),radial-gradient(80% 44% at 96% 14%,#ffdcd6 0,rgba(255,220,214,0) 100%),radial-gradient(70% 36% at 46% 36%,#fff3d3 0,rgba(255,243,211,0) 100%),radial-gradient(85% 46% at 2% 74%,#d3f0e2 0,rgba(211,240,226,0) 100%),radial-gradient(85% 50% at 100% 92%,#e3d6fa 0,rgba(227,214,250,0) 100%);
+}
+html,body{font-family:Round,Body,Mukta,system-ui,sans-serif;color:var(--ink)}
+html{background:var(--bg)}body{background:none}
+body::before,#page::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),var(--haze),var(--bg);background-size:160px,auto,auto,auto,auto,auto,auto}
+body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:0;transition:opacity .9s;background:radial-gradient(70% 48% at 50% 34%,#ffd9c9 0,rgba(255,217,201,0) 100%),radial-gradient(110% 60% at 50% 100%,#f3d5ee 0,rgba(243,213,238,0) 100%);pointer-events:none}
+h1,h2,h3{letter-spacing:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:24px}
+
+/* the one thing to tap */
+#home header{position:sticky;top:0;background:none;color:inherit;padding-bottom:20px}
+.bar b{font-family:var(--head);font-size:19px}
+.bar button{margin:0;border-radius:50%;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}.bar svg{width:22px}
+#line{font-size:clamp(27px,7.6vw,36px);line-height:1.12;margin:16px auto 0;max-width:14ch;transition:opacity .35s,translate .5s}
+#rec{width:min(62vw,250px,34vh);height:auto;aspect-ratio:1;margin:2px 0 0;border-radius:50%;transition:scale .7s cubic-bezier(.3,1.400,.5,1),translate .7s cubic-bezier(.3,1.200,.5,1),opacity .3s}
+#rec::before{content:"";position:absolute;left:14%;right:14%;bottom:1%;height:15%;border-radius:50%;background:radial-gradient(closest-side,rgba(150,112,170,.38),rgba(150,112,170,0));translate:0 40%}
+#rec i,#rec[aria-pressed=true] i{inset:-6%;border-radius:0;background:url(/troubles-ball.webp) center/contain no-repeat;animation:breathe 6s ease-in-out infinite}
+#rec i::after{content:"";position:absolute;inset:0;background:url(/troubles-awake.webp) center/contain no-repeat;opacity:0;transition:opacity .7s}
+@keyframes breathe{50%{transform:scale(1.028,1.012) translateY(-1%)}}
+#rec svg{width:100%;stroke:var(--ink);stroke-width:2.6;overflow:visible}#rec svg g{transition:opacity .22s}#rec .up,#rec .glad{opacity:0}
+#rec .up circle,#rec .mo{fill:var(--ink);stroke:none}#rec .up .gl{fill:#fff}
+#rec:disabled{opacity:.55}#rec:active{scale:.95}
+#hear{margin-top:14px;min-height:1.5em;font-size:18px}
+.opts{gap:10px;margin-top:10px;transition:opacity .3s}
+.opts button{padding:0 18px;border-radius:22px;text-decoration:none;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge);font-size:16px}
+
+/* awake: the room warms up, everything else steps back, your words are the only thing to read */
+[data-mood=up]{overflow:hidden}[data-mood=up]::after{opacity:1}
+[data-mood=up] #rec i::after{opacity:1}[data-mood=up] #rec i{animation-duration:2.8s!important}
+[data-mood=up] #rec{scale:1.1;translate:0 -46px}
+[data-mood=up] #rec .nap,[data-mood=glad] #rec .nap{opacity:0}[data-mood=up] #rec .up,[data-mood=glad] #rec .glad{opacity:1}
+[data-mood=up] #rec .up{animation:blink 4.6s infinite;transform-origin:50% 49%}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}
+[data-mood=up] :is(#line,.bar button){opacity:0;pointer-events:none}[data-mood=up] #line{translate:0 -14px}
+[data-mood=up] .opts #type{display:none}[data-mood=up] #home header{display:flex;flex-direction:column;align-items:center;min-height:100dvh}[data-mood=up] .bar{width:100%}[data-mood=up] .opts{order:2;margin-top:18px}
+[data-mood=up] #hear{font:600 24px/1.32 var(--head);max-width:22ch;margin-top:0;max-height:calc(1.32em*8);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+[data-mood=up] header::after{content:"Tap me when you\2019re done";order:1;margin-top:14px;color:var(--soft)}
+[data-mood=up] main{opacity:0;translate:0 60px;pointer-events:none}
+[data-mood=glad] #rec i::after{opacity:.55}
+
+/* typing: the ball makes room for the keyboard */
+[data-mood=type] #home header{position:relative}[data-mood=type] #rec{width:112px}[data-mood=type] :is(#line,.opts,#hear:empty){display:none}[data-mood=type] #rec .nap{opacity:0}[data-mood=type] #rec .up{opacity:1;translate:0 2px}
+#typed{margin-top:14px}
+textarea,input,select{background:rgba(255,255,255,.72);border:1px solid var(--edge);border-radius:22px;padding:14px 18px}textarea{resize:none;display:block}:is(textarea,input):focus-visible{outline-width:2px;outline-offset:0;border-radius:22px}
+::placeholder{color:#746b92;opacity:1}
+#typed div button,.pair>*,.tip button,.wide{border-radius:27px;min-height:54px}
+#typed #no{border:0;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
+.yes,.wide.yes{background:var(--btn);color:var(--onbtn);box-shadow:inset 0 2px 1px rgba(255,255,255,.6),0 6px 18px rgba(240,140,120,.22)}
+button{transition:scale .25s cubic-bezier(.3,1.600,.5,1)}button:not(#rec):active{scale:.97}
+
+/* the frosted sheet: it slides up over the ball, and the ball goes soft behind it */
+main{position:relative;z-index:1;min-height:calc(100dvh - 470px);padding:22px 20px calc(48px + env(safe-area-inset-bottom));border-radius:38px 38px 0 0;background:var(--grain),var(--glass);background-size:160px,auto;-webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25);box-shadow:inset 0 1.500px 0 var(--edge),0 -14px 44px rgba(140,118,190,.13);transition:opacity .35s,translate .6s cubic-bezier(.3,1.100,.5,1)}
+#list li button{grid-template-columns:52px 1fr;padding:13px 0;border-bottom:0;border-radius:26px}.glyph{width:52px;height:52px}
+#list li+li{margin-top:2px}#list b{font-size:17.500px}#list small{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;margin-top:3px}#list em{font-weight:400;color:var(--soft)}#list small i{font-style:normal;color:var(--soft)}
+#list em.ready{background:#cdeedd;color:#1d5f43;font-weight:600;padding:2px 11px 3px;border-radius:13px;margin-left:-3px}#list em.stuck{color:var(--no);font-weight:600}
+.lilac{--fill:#ddd2f8;--on:#5b439f}.peach{--fill:#ffd8c0;--on:#8f4a1f}.sky{--fill:#cbe1fb;--on:#2c5f97}.pink{--fill:#ffd0dd;--on:#99345a}.mint{--fill:#c9eddb;--on:#1f6a4a}.butter{--fill:#ffeab0;--on:#76560a}.plain{--fill:#e4e0f2;--on:#5f5780}
+.glyph{color:var(--on)}
+.scroll{margin-bottom:4px}.scroll button{background:rgba(255,255,255,.6)}.scroll button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 3px 12px rgba(120,100,180,.18)}
+.tip{background:rgba(255,255,255,.62);padding:18px 20px;margin-bottom:16px;box-shadow:inset 0 0 0 1px var(--edge)}.tip:not([hidden])~#empty{display:none}.tip b{font:600 20px/1.25 var(--head)}.tip input{margin-top:12px;background:#fff}.tip button{padding:0 26px}
+
+/* one note, opened */
+#page{background:none;animation:rise .38s cubic-bezier(.2,.9,.3,1)}@keyframes rise{from{opacity:0;translate:0 26px}}
+.back{position:sticky;top:0;z-index:2;justify-content:flex-start;padding:4px 0}.back::before{content:"";position:absolute;inset:-60px -20px -26px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}.back button{position:relative}.back button{padding:0 22px;border-radius:24px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--edge),0 4px 16px rgba(120,100,180,.12)}
+#page h1{font-size:clamp(28px,7.8vw,38px);line-height:1.12;margin-top:20px}.lead{line-height:1.5}
+.meta select{padding:6px 12px;border-radius:20px;border:0;background:rgba(255,255,255,.6);color:var(--ink)}
+.idea{background:rgba(255,255,255,.5)}
+.call{position:relative;background:var(--fill);color:var(--ink);border-radius:36px;padding:26px 24px 28px;margin-top:26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 50px rgba(255,255,255,.55)}#page .call h2{color:var(--on);font-size:32px}
+.find,.said{border-color:var(--line);border-bottom-width:1px}.mat{border-left:0;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.45)}
+details{margin-top:10px}summary{text-decoration:none;list-style:none}summary::-webkit-details-marker{display:none}
+details:not(.fold) summary{gap:8px}
+.fold{border-radius:28px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge);color:inherit}section+.fold{margin-top:34px}
+.fold summary{min-height:60px;padding:0 22px;gap:10px;font:600 18px/1.25 var(--head);border-radius:28px}.fold summary small{color:var(--soft);font:400 16px Round,Body}
+summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--soft);border-width:0 2.200px 2.200px 0;border-radius:1px;rotate:45deg;translate:0 -2px;transition:rotate .25s}.fold summary::after{margin-left:auto}details[open]>summary::after{rotate:225deg;translate:0 3px}
+.fold>div{padding:0 22px 20px}.fold>div>p:first-child{margin-top:0}
+.wide{background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}.wide.bad{box-shadow:none}
+code{font:15px/1.5 Round,Body,sans-serif;background:rgba(255,255,255,.62);border-radius:20px;padding:14px 18px}
+@media (max-height:780px){[data-mood=up] #hear{max-height:calc(1.32em*6)}}@media (max-height:680px){[data-mood=up] #hear{max-height:calc(1.32em*4)}}
+@media (max-height:640px),(orientation:landscape){#home header{position:relative}}
+@media (min-width:700px){main{border-radius:38px;margin-bottom:40px}}
+@media (prefers-reduced-transparency:reduce){main{background:#f8f6fe;-webkit-backdrop-filter:none;backdrop-filter:none}}
