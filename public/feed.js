@@ -37,7 +37,9 @@ function size(P) {
   if (P.w.in === 'YouTube') { const r = P.tall ? 9 / 16 : 16 / 9, fw = Math.min(w, h * r); Object.assign(f.style, { width: fw + 'px', height: fw / r + 'px' }); return; }
   let bw = Math.min(P.tall ? w + 84 : w, (h - TOP) / 1.25, 640), bh = bw * 1.25;
   if (P.flat) { bw = Math.min(w, 640); bh = Math.min(h - TOP, bw * P.flat); }
-  Object.assign(f.style, { width: bw + 'px', height: TOP + bh + 'px' }); f.classList.toggle('wide', bw > w + 1);
+  /* of the white line on top only the maker's name stays, as a small tag; then the picture */
+  const cut = Math.max(0, (bw - w) / 2), a = cut + (cut ? 4 : 6), b = a + Math.min(240, w - 20), t = 5, u = TOP - 5, r = 12, H1 = TOP + bh;
+  Object.assign(f.style, { width: bw + 'px', height: H1 + 'px', clipPath: `path("M${a + r} ${t}H${b - r}A${r} ${r} 0 0 1 ${b} ${t + r}V${u - r}A${r} ${r} 0 0 1 ${b - r} ${u}H${a + r}A${r} ${r} 0 0 1 ${a} ${u - r}V${t + r}A${r} ${r} 0 0 1 ${a + r} ${t}ZM0 ${TOP}H${bw}V${H1}H0Z")` });
 }
 function load(i) {
   const P = pages[i]; if (!P || !P.plays || P.frame) return; const y = P.w.in === 'YouTube';
@@ -57,7 +59,7 @@ addEventListener('message', e => {
 
 function settle() {
   const i = Math.max(0, Math.min(pages.length - 1, Math.round(roll.scrollTop / H))); if (i === at && pages[i].frame) return; at = i;
-  pages.forEach((p, j) => { if (j !== i && j !== i + 1) empty(j); }); load(i); clearTimeout(t0); t0 = setTimeout(() => { if (at === i) load(i + 1); }, 900);
+  pages.forEach((p, j) => { p.el.inert = j !== i; if (j !== i && j !== i + 1) empty(j); }); load(i); clearTimeout(t0); t0 = setTimeout(() => { if (at === i) load(i + 1); }, 900);
   $('fn').textContent = (i + 1) + ' of ' + pages.length; $('first').hidden = i === 0;
   const m = mine.get(); m[key || '*'] = pages[i].x.id; mine.set(m);
 }
@@ -66,11 +68,11 @@ function jump(i, soft) { roll.scrollTo({ top: i * H, behavior: soft && !matchMed
 
 function show(k, id) {
   key = k; list = Bed.items(k); if (!list.length) return false; $('ft').textContent = k ? Bed.name(k) : 'Everything';
-  pages.forEach((p, i) => empty(i)); at = -1; pages = list.map(page); roll.replaceChildren(...pages.map(p => p.el)); room.hidden = false; document.body.dataset.feed = 1; measure();
+  pages.forEach((p, i) => empty(i)); at = -1; pages = list.map(page); roll.replaceChildren(...pages.map(p => p.el)); room.hidden = false; $('home').inert = true; document.body.dataset.feed = 1; measure();
   const was = id || mine.get()[k || '*'], i = list.findIndex(x => x.id === was); jump(Math.max(0, i)); roll.focus({ preventScroll: true }); return true;
 }
 const measure = () => { W = roll.clientWidth; H = roll.clientHeight; };
-function shut() { pages.forEach((p, i) => empty(i)); clearTimeout(t0); pages = []; at = -1; roll.replaceChildren(); room.hidden = true; delete document.body.dataset.feed; dispatchEvent(new Event('feedshut')); }
+function shut() { pages.forEach((p, i) => empty(i)); clearTimeout(t0); pages = []; at = -1; roll.replaceChildren(); room.hidden = true; $('home').inert = false; delete document.body.dataset.feed; dispatchEvent(new Event('feedshut')); }
 /* the phone's own back button walks out too, one step at a time */
 function enter(k, id) { const from = key !== null && !room.hidden ? { k: key, id: pages[at] && pages[at].x.id } : null; if (!show(k, id)) return; went.push(from); history.pushState({ feed: k }, ''); }
 function leave() { const b = went.pop(); if (b) show(b.k, b.id); else { shut(); key = null; } }
