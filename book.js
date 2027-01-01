@@ -12,7 +12,7 @@ function post(u) { const m = String(u || '').match(/instagram\.com\/(?:[\w.]+\/)
 function idea(i, subjects) {
   if (!i || !ID(i.id) || !S(i.title, 90) || !subjects[i.s]) return null;
   const pic = L(i.pic, 40, p => PATH.test(p) ? p : null), link = Array.isArray(i.link) && S(i.link[0], 40) && web(i.link[1]) ? [S(i.link[0], 40), web(i.link[1])] : null;
-  return { id: i.id, s: i.s, also: [...new Set(L(i.also, 4, k => subjects[k] && k !== i.s ? k : null))], at: N(i.at), short: S(i.short, 30) || S(i.title, 30), title: S(i.title, 90), what: S(i.what, 700), take: S(i.take, 500), try: S(i.try, 400), reach: one(i.reach, REACH, 'learn'), how: S(i.how, 200), saw: one(i.saw, ['film', 'post', 'no'], 'post'), stage: one(i.stage, STAGE, 'seed'), url: web(i.url), ...(i.from ? { from: S(i.from, 40) } : {}), ...(link ? { link } : {}), pic };
+  return { id: i.id, s: i.s, also: [...new Set(L(i.also, 4, k => subjects[k] && k !== i.s ? k : null))], at: N(i.at), short: S(i.short, 30) || S(i.title, 30), title: S(i.title, 90), what: S(i.what, 700), take: S(i.take, 500), try: S(i.try, 400), reach: one(i.reach, REACH, 'learn'), how: S(i.how, 200), saw: one(i.saw, ['film', 'post', 'no'], 'post'), stage: one(i.stage, STAGE, 'seed'), url: web(i.url), ...([0, 1, 2].includes(i.play) ? { play: i.play } : {}), ...(i.from ? { from: S(i.from, 40) } : {}), ...(link ? { link } : {}), pic };
 }
 const pair = (p, has) => p && ID(p.id) && S(p.title, 90) && Array.isArray(p.of) && new Set(p.of).size > 1 && p.of.length < 5 && p.of.every(o => has(o)) ? { id: p.id, title: S(p.title, 90), of: [...new Set(p.of)], what: S(p.what, 600), why: S(p.why, 400), first: S(p.first, 400), reach: one(p.reach, REACH, 'weeks'), how: S(p.how, 200) } : null;
 const subject = (s, k) => s && S(s.name, 34) ? { name: S(s.name, 34), tone: /^#[0-9a-f]{6}$/i.test(s.tone || '') ? s.tone : TONES[[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length], line: S(s.line, 160), what: S(s.what, 700), first: L(s.first, 6, x => S(x, 320)), make: L(s.make, 4, m => m && S(m[0], 24) && S(m[1], 300) ? [S(m[0], 24), S(m[1], 300)] : null), next: S(s.next, 300), now: S(s.now, 420), gap: S(s.gap, 420), who: S(s.who, 300), want: s.want ? 1 : 0, mark: L(s.mark, 40, p => PATH.test(p) ? p : null), links: L(s.links, 5, l => Array.isArray(l) && S(l[0], 60) && web(l[1]) ? [S(l[0], 60), web(l[1])] : null) } : null;
@@ -46,6 +46,7 @@ FOR EACH WAITING SHARE
 3. Give it a home subject ("s") and up to four others it touches ("also"). Use a subject that exists. Add a new one only when nothing fits, and use the real name of a field, the way a library or a university would.
 4. Write in short, plain, warm sentences for someone who thinks in pictures and film, not in jargon. No hype. Say what it is ("what"), the one thing worth taking from it ("take"), one small thing to do ("try"), and an honest word on reach ("reach" and "how"). Never copy lines from the post.
 5. Draw a small picture for it ("pic").
+   Say whether it can be watched inside the app ("play"): open the embed page without /captioned/. 1 = there is a play button and the film moves, 2 = a row of pictures, 0 = only "Watch on Instagram" or a bar laid over it. Leave it out if you could not tell.
 
 THEN
 6. If two to four ideas could truly be one project, join them ("pairs"). Fewer and better: about one join for every four ideas, and change or remove weak ones.
@@ -55,7 +56,7 @@ THEN
 
 THE SHAPE TO SAVE (send only what changes; ideas and subjects are merged by id)
 {"subjects":{"key":{"name":"up to 24 letters","line":"what this subject asks, one line","what":"what goes on in it","first":["..."],"make":[["A weekend","..."],["A month","..."],["A year","..."]],"next":"the one thing to understand next","now":"...","gap":"...","who":"...","links":[["page name","https://..."]],"mark":[a small drawing, only for a subject with no ideas]}},
-"ideas":[{"id":"short-word","s":"subject key","also":["key"],"at":<the share's at>,"from":"<the share's id>","url":"<its link>","short":"two or three words","title":"...","what":"...","take":"...","try":"...","reach":"now|weeks|bench|learn|leave","how":"An evening, laptop only.","saw":"film|post|no","pic":["..."]}],
+"ideas":[{"id":"short-word","s":"subject key","also":["key"],"at":<the share's at>,"from":"<the share's id>","url":"<its link>","short":"two or three words","title":"...","what":"...","take":"...","try":"...","reach":"now|weeks|bench|learn|leave","how":"An evening, laptop only.","saw":"film|post|no","play":1,"pic":["..."]}],
 "pairs":[{"id":"own-word","title":"...","of":["idea","idea"],"what":"...","why":"...","first":"first small step","reach":"weeks","how":"..."}],
 "you":{"title":"...","lead":"...","learn":{"s":"key","title":"...","why":"..."},"finds":[["short heading","one or two sentences"]],"picks":[["pair or idea id","why this one"]]},
 "remove":["id"],"week":"..."}

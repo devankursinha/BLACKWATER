@@ -131,7 +131,7 @@ const place=()=>{for(const id in now)el[id]?.setAttribute('transform',`translate
 let raf=0,anim=null,vel=null,hushed=false;try{hushed=!!localStorage.getItem('ideabed-hint')}catch{}
 const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function show(){world.setAttribute('transform',`translate(${(W/2-cam.x*cam.k).toFixed(2)} ${(H/2-cam.y*cam.k).toFixed(2)}) scale(${cam.k.toFixed(4)})`);map.style.setProperty('--i',(1/cam.k).toFixed(4));
- const near=view=='days'?cam.k>.5:cam.k>.86;map.classList.toggle('near',near);const f=fit[view];$('back').hidden=view=='you'||!!open&&W<760||!(only||cam.k>f.k*1.22);$('back').textContent=only?'Show all':view=='days'?'All days':'Whole map'}
+ const near=view=='days'?cam.k>.5:cam.k>.86;map.classList.toggle('near',near);const f=fit[view];$('watch').hidden=view!='map'||!ideas.length||!!only;$('back').hidden=view=='you'||!!open&&W<760||!(only||cam.k>f.k*1.22);$('back').textContent=only?'Show all':view=='days'?'All days':'Whole map'}
 function tick(t){raf=0;let more=false;
  if(anim){const q=Math.min(1,(t-(anim.t??=t))/anim.ms),e=q<.5?4*q*q*q:1-(-2*q+2)**3/2;
   if(anim.to){const a=anim.a,b=anim.to;cam.k=Math.exp(Math.log(a.k)+(Math.log(b.k)-Math.log(a.k))*e);cam.x=a.x+(b.x-a.x)*e;cam.y=a.y+(b.y-a.y)*e}
@@ -148,7 +148,7 @@ function frame(){
  let a=[1e9,1e9,-1e9,-1e9];for(const g of pos.groups)for(const i of g.it){const p=pos.map[i.id];a=[Math.min(a[0],p[0]-100,g.x-g.hw),Math.min(a[1],p[1]-96),Math.max(a[2],p[0]+100,g.x+g.hw),Math.max(a[3],g.low+g.hh*2)]}
  for(const g of pos.groups)if(!g.it.length)a=[Math.min(a[0],g.x-84,g.x-g.hw),Math.min(a[1],g.y-80),Math.max(a[2],g.x+84,g.x+g.hw),Math.max(a[3],g.low+g.hh*2)];
  if(!pos.groups.length)a=[-300,-300,300,300];
- pos.box=a;const top=66,bot=112,sx=(W-16)/(a[2]-a[0]),sy=(H-top-bot)/(a[3]-a[1]),k=Math.min(sx,sy,1.1);
+ pos.box=a;const top=66,bot=150,sx=(W-16)/(a[2]-a[0]),sy=(H-top-bot)/(a[3]-a[1]),k=Math.min(sx,sy,1.1);
  fit.map={k,x:(a[0]+a[2])/2,y:(a[1]+a[3])/2-(top-bot)/2/k};
  const dk=Math.min(1,(W-24)/(pos.w+150));fit.days={k:dk,x:pos.w/2,y:-20+(H/2-dtop())/dk}}
 const dtop=()=>$('add').hidden?86:146;
@@ -199,9 +199,13 @@ $('back').onclick=()=>{only=null;if(open)close();paint();fly(fit[view])};
 function setStage(x,st){marks[x.id]={st,at:Date.now()};growth();if(open==x.id)card(x,true);app.mark(x.id,marks[x.id])}
 const when=i=>i.at?new Date(i.at).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true}).replace(' at ',', '):'Sent as a link before the app';
 const chips=(ks,lead)=>h('div',{class:'chips'},lead?h('span',{},lead):null,...ks.filter(k=>D.subjects[k]).map(k=>h('button',{style:`--c:${mix(subj(k).tone,'#ece6d8',.2)}`,onclick:()=>pickOne('#'+k)},subj(k).name)));
+// what can be watched: everything with a link, newest first; a subject's own, or what leans on it when nothing lives there yet
+const items=k=>{const l=ideas.filter(i=>/^https?:\/\//.test(i.url||'')),own=k?l.filter(i=>i.s==k):l;return (k&&!own.length?l.filter(i=>i.also?.includes(k)):own).sort((a,b)=>(b.at||0)-(a.at||0))};
+const watch=k=>{const n=items(k).length;if(!n)return null;const b=h('button',{class:'watch',onclick:()=>Feed.enter(k)},$('watch').firstElementChild.cloneNode(true),'Watch '+n+(n==1?' reel':' reels'));return b};
+$('watch').onclick=()=>Feed.enter('');
 function subjectCard(k){const c=$('card'),x=D.subjects[k],own=ideas.filter(i=>i.s==k),near=ideas.filter(i=>i.also?.includes(k)),kin={};for(const i of [...own,...near])for(const o of [i.s,...(i.also||[])])if(o!=k)kin[o]=(kin[o]||0)+1;
  const row=(t,l)=>l.length?h('div',{class:'have'},h('p',{},t),h('div',{},...l.map(i=>h('button',{'aria-label':i.title,onclick:()=>pickOne(i.id)},i.pic.length?box(draw(i.pic)):box(plant('seed'),'-24 -26 48 48'),i.short)))):null;
- c.replaceChildren(...[h('button',{class:'x','aria-label':'Close',onclick:close},'×'),h('p',{class:'meta'},!own.length&&!near.length?'You named this one. Nothing saved here yet.':own.length+near.length==1?'One idea so far':`A subject. ${own.length} of your ideas live here${near.length?`, ${near.length} more lean on it`:''}.`),h('h2',{},x.name),h('p',{class:'big'},x.line),x.what?h('p',{class:'more'},x.what):null,
+ c.replaceChildren(...[h('button',{class:'x','aria-label':'Close',onclick:close},'×'),h('p',{class:'meta'},!own.length&&!near.length?'You named this one. Nothing saved here yet.':own.length+near.length==1?'One idea so far':`A subject. ${own.length} of your ideas live here${near.length?`, ${near.length} more lean on it`:''}.`),h('h2',{},x.name),h('p',{class:'big'},x.line),watch(k),x.what?h('p',{class:'more'},x.what):null,
   x.first.length?h('h3',{},'What sits under all of it'):null,x.first.length?h('ul',{class:'truths'},...x.first.map(t=>h('li',{},t))):null,
   x.now||x.gap?h('h3',{},'Where it is, and where it has to go'):null,x.now?h('p',{class:'more flat'},x.now):null,x.gap?h('p',{class:'more'},h('b',{},'Still missing. '),x.gap):null,
   x.next?h('div',{class:'next'},h('small',{},'Understand this next'),x.next):null,
@@ -252,5 +256,5 @@ function give(a){app=a;const b=a.book||{subjects:{},ideas:[],pairs:[]},sh=a.shar
  growth();if(view=='you')you();else if(open)refresh()}
 const refresh=()=>{if(open[0]!='#'&&by[open]&&!by[open].loose)card(by[open],true)};
 addEventListener('resize',()=>{clearTimeout(t0);t0=setTimeout(()=>{if(!app||(W==innerWidth&&Math.abs(H-innerHeight)<2))return;const kb=W==innerWidth&&document.activeElement?.tagName=='INPUT';if(kb)return;W=innerWidth;H=innerHeight;give(app)},160)});
-window.Bed={give,go,tally};
+window.Bed={give,go,tally,items,name:k=>subj(k).name,tone:k=>mix(subj(k).tone,'#ece6d8',.2),pic:x=>x.pic.length?box(draw(x.pic)):box(plant('seed'),'-24 -26 48 48')};
 }

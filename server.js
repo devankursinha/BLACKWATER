@@ -26,7 +26,7 @@ for (const f of fs.readdirSync(PUB)) files['/' + f] = { body: fs.readFileSync(pa
 files['/'] = files['/saved'] = files['/index.html'];
 const HEAD = {
   'x-app': 'reels', 'x-robots-tag': 'noindex, nofollow', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
-  'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.instagram.com https://www.youtube-nocookie.com https://www.youtube.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
 };
 const send = (res, code, body, type, more) => { res.writeHead(code, { ...HEAD, 'content-type': type || 'application/json', 'cache-control': 'no-cache', ...more }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
 const read = (req, max) => new Promise((ok, no) => { let n = 0; const p = []; req.on('data', d => { n += d.length; if (n > max) { no(new Error('big')); req.destroy(); } else p.push(d); }); req.on('end', () => ok(Buffer.concat(p).toString('utf8'))); req.on('error', no); });

@@ -38,7 +38,7 @@ $('again').onclick = async () => {
   try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
 };
 /* a newer version took over: show it, but never in the middle of saving */
-if ('serviceWorker' in navigator) { let once = false, had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } if (once || $('home').hidden) return; once = true; const go = () => location.reload(); going ? going.then(() => setTimeout(go, 1800)) : setTimeout(go, 1800); }); }
+if ('serviceWorker' in navigator) { let once = false, had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } if (once || $('home').hidden) return; once = true; const go = () => window.Feed && Feed.open ? addEventListener('feedshut', () => location.reload(), { once: true }) : location.reload(); going ? going.then(() => setTimeout(go, 1800)) : setTimeout(go, 1800); }); }
 
 function back() {
   window.close();                                   // straight back to where you were
