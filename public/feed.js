@@ -55,7 +55,7 @@ addEventListener('message', e => {
   P.ok = true; if (!P.no) P.late.hidden = true; P.frame.classList.add('on'); let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
   if (P.w.in === 'YouTube' && d && d.event === 'onError') { P.no = true; P.why.textContent = 'YouTube does not let this one play in here.'; P.late.hidden = false; return; }
   const h = P.w.in === 'Instagram' && d && d.type === 'MEASURE' && d.details && +d.details.height; if (!h) return;
-  const r = (h - TOP - FOOT) / P.frame.clientWidth; if (r > .3 && r < 1.2 && !P.flat) { P.flat = r; size(P); }
+  const r = (h - TOP - FOOT) / P.frame.clientWidth; if (r > .3 && r < 1.2 && !P.flat) { P.flat = r < .5 ? 1.25 : r; size(P); }        // wider than 1.91 to 1: Instagram tells the film's height but draws it in the middle of its tall box
 });
 
 function settle() {
