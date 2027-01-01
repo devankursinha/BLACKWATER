@@ -25,7 +25,7 @@ function page(x) {
   const stage = el('div', { class: 'stage' }), chip = key === '' && el('button', { class: 'chip', style: '--c:' + Bed.tone(x.s), onclick: () => x.loose ? 0 : enter(x.s, x.id) }, Bed.name(x.s));
   const P = { x, w, plays, stage, frame: null, ok: false, tall: w && (w.in === 'YouTube' ? w.tall : !w.post) };
   if (x.loose && chip) chip.disabled = true;
-  if (plays) stage.append(pic, P.late = el('div', { class: 'late', hidden: '' }, el('p', {}, name + ' does not answer here.'), open(1, where)));
+  if (plays) stage.append(pic, P.late = el('div', { class: 'late', hidden: '' }, P.why = el('p', {}), open(1, where)));
   else stage.append(el('div', { class: 'told' }, pic, x.what || x.note ? el('p', { class: 'big' }, x.what || x.note) : '', x.take ? el('p', { class: 'more' }, x.take) : '', open(1, where), w && w.id ? el('p', { class: 'why' }, name + ' does not let this one play in here.') : ''));
   P.el = el('section', { class: 'page', 'aria-label': x.title }, stage, el('div', { class: 'words' }, chip, el('h2', {}, x.title), plays ? el('p', {}, line(x.what || x.note)) : ''));
   return P;
@@ -44,15 +44,16 @@ function size(P) {
 function load(i) {
   const P = pages[i]; if (!P || !P.plays || P.frame) return; const y = P.w.in === 'YouTube';
   const f = P.frame = el('iframe', { title: P.x.title, scrolling: 'no', allow: 'encrypted-media; fullscreen; picture-in-picture; autoplay', allowfullscreen: '', ...(y ? { referrerpolicy: 'strict-origin-when-cross-origin' } : { referrerpolicy: 'no-referrer' }) });
-  P.ok = false; P.late.hidden = true; f.src = y ? `https://www.youtube-nocookie.com/embed/${P.w.id}?playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` : `https://www.instagram.com/${P.w.post ? 'p' : 'reel'}/${P.w.id}/embed/`;
-  f.onload = () => { f.classList.add('on'); if (y) try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: P.w.id, channel: 'widget' }), 'https://www.youtube-nocookie.com'); } catch (e) {} };
+  P.ok = P.no = false; P.late.hidden = true; P.why.textContent = P.w.in + ' does not answer here.'; f.src = y ? `https://www.youtube-nocookie.com/embed/${P.w.id}?playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` : `https://www.instagram.com/${P.w.post ? 'p' : 'reel'}/${P.w.id}/embed/`;
+  f.onload = () => { f.classList.add('on'); if (y) for (const m of [{ event: 'listening' }, { event: 'command', func: 'addEventListener', args: ['onError'] }]) try { f.contentWindow.postMessage(JSON.stringify({ ...m, id: P.w.id, channel: 'widget' }), 'https://www.youtube-nocookie.com'); } catch (e) {} };
   P.stage.append(f); size(P); clearTimeout(P.t); P.t = setTimeout(() => { if (!P.ok && P.frame === f) P.late.hidden = false; }, 6000);
 }
 function empty(i) { const P = pages[i]; if (!P || !P.frame) return; clearTimeout(P.t); P.frame.remove(); P.frame = null; P.late.hidden = true; }
 /* the players say when they stand there, and Instagram how high it is */
 addEventListener('message', e => {
   const P = pages.find(p => p.frame && p.frame.contentWindow === e.source); if (!P || !/^https:\/\/www\.(instagram|youtube-nocookie|youtube)\.com$/.test(e.origin)) return;
-  P.ok = true; P.late.hidden = true; P.frame.classList.add('on'); let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+  P.ok = true; if (!P.no) P.late.hidden = true; P.frame.classList.add('on'); let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+  if (P.w.in === 'YouTube' && d && d.event === 'onError') { P.no = true; P.why.textContent = 'YouTube does not let this one play in here.'; P.late.hidden = false; return; }
   const h = P.w.in === 'Instagram' && d && d.type === 'MEASURE' && d.details && +d.details.height; if (!h) return;
   const r = (h - TOP - FOOT) / P.frame.clientWidth; if (r > .3 && r < 1.2 && !P.flat) { P.flat = r; size(P); }
 });
