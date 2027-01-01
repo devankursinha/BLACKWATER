@@ -27,6 +27,9 @@ p{margin:0}
 #nav button{height:44px;padding:0 18px;border-radius:22px;color:var(--dim);white-space:nowrap}
 #nav button[aria-pressed=true]{background:var(--bone);color:var(--ink)}
 #back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + var(--st));height:44px;padding:0 16px;border-radius:22px;background:var(--lift);border:1px solid var(--line);z-index:3}
+#again{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + var(--st));width:44px;height:44px;border-radius:22px;background:var(--lift);border:1px solid var(--line);display:grid;place-items:center;z-index:3}
+#again svg{width:20px;height:20px}#again i{position:absolute;top:-5px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--rust);color:#160b04;font:500 13px/20px Roboto,system-ui,sans-serif;text-align:center}
+#again.busy svg{animation:turn 1s linear infinite}#again:disabled{cursor:default}#back:not([hidden])+#again{top:calc(66px + var(--st))}#top div{padding-right:52px}@keyframes turn{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -138,7 +141,7 @@ p{margin:0}
 <svg id="map" role="application" aria-label="Map of ideas. Drag to move, pinch or scroll to go closer." tabindex="-1"></svg>
 <header id="top"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 42H30A20 20 0 0 0 70 42H92A42 42 0 0 1 8 42Z" fill="#ece6d8"/><circle cx="50" cy="39" r="15" fill="#d9793f"/></svg><div><h1>Ideabed</h1><p id="count" role="status"></p></div></header>
 <form id="add" hidden><input id="what" aria-label="Paste a link or write a thought" placeholder="Paste a link or write a thought" autocomplete="off" enterkeyhint="done"><button>Keep</button></form>
-<button id="back" hidden>Whole map</button>
+<button id="back" hidden>Whole map</button><button id="again" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg><i id="left" hidden></i></button>
 <section id="you" hidden aria-label="About you"><div></div></section>
 <div id="setup" hidden><button class="x" id="notnow" aria-label="Not now">×</button><b id="s1"></b><p id="s2"></p><button id="install" hidden>Add Ideabed to this phone</button></div>
 <aside id="card" aria-live="polite"></aside>

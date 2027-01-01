@@ -6,7 +6,7 @@ let ask = null;
 
 const day = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 function weekStart(t) { const d = new Date(day(t)); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); }
-let later = false;
+let later = false, first = false;
 async function draw() {
   const key = await Reels.get('key'), bad = await Reels.get('bad'), book = await Reels.get('book'), shares = (await Reels.all()).filter(i => !i.gone);
   document.body.dataset.key = key ? 1 : '';
@@ -16,15 +16,29 @@ async function draw() {
   Bed.give({ book, shares, marks: (await Reels.get('marks')) || {}, unsent: shares.filter(i => !i.sent).length,
     mark: async (id, v) => { await Reels.mark(id, v); push(); },
     remove: async id => { const i = (await Reels.all()).find(x => x.id === id); if (!i) return; i.gone = 1; i.sent = 0; await Reels.put(i); await draw(); push(); } });
-  if (key && !bad && !book) $('count').textContent = going ? 'Fetching your map\u2026' : navigator.onLine ? 'Your map could not be reached. Open me again in a minute.' : 'You are offline. Your map comes when you are back.';
+  if (key && !bad && !book) $('count').textContent = first || going ? 'Fetching your map\u2026' : navigator.onLine ? 'Your map could not be reached. Open me again in a minute.' : 'You are offline. Your map comes when you are back.';
 }
 let going = false;
 async function push() {
-  if (going) return; going = true;
+  if (going) return going; let done; going = new Promise(r => { done = r; }); busy(true); let how = '';
   try { const r = await navigator.serviceWorker.ready; if (r.sync) await r.sync.register('up'); } catch (e) {}
-  for (let k = 0; k < 6; k++) { try { await Reels.up(); break; } catch (e) { if (e.message === 'key') break; await new Promise(r => setTimeout(r, 4000 * (k + 1))); } }
-  going = false; if (!$('home').hidden) await draw();
+  for (let k = 0; k < 4; k++) { try { how = await Reels.up(); break; } catch (e) { if (e.message === 'key') { how = 'key'; break; } await new Promise(r => setTimeout(r, 3000)); } }
+  going = false; busy(false); if (!$('home').hidden) await draw(); done(how); return how;
 }
+/* ---------- the refresh button: sends what is still here, fetches the map, and picks up a newer Ideabed ---------- */
+const waiting = async () => (await Reels.all()).filter(i => !i.sent).length;
+async function busy(on) { $('again').classList.toggle('busy', on); $('again').disabled = on; const n = await waiting(); $('left').textContent = n; show('left', !!n); }
+self.onwait = () => { if (!$('home').hidden) $('count').textContent = 'Waking the server, up to a minute\u2026'; };
+const clock = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+$('again').onclick = async () => {
+  if (!navigator.onLine) return tell('You are offline. Everything is safe on this phone.');
+  const n = await waiting(); $('count').textContent = n ? 'Sending ' + n + '\u2026' : 'Refreshing\u2026';
+  const how = await push(), left = await waiting();
+  tell(how === 'ok' && !left ? (n ? n + ' sent. ' : 'Nothing new to send. ') + 'Up to date, ' + clock() + '.' : how === 'nokey' || how === 'key' ? 'This phone is not linked.' : 'Could not reach the server. ' + (left ? left + ' safe on this phone. ' : '') + 'Try again in a minute.');
+  try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
+};
+/* a newer version took over: show it, but never in the middle of saving */
+if ('serviceWorker' in navigator) { let once = false, had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } if (once || $('home').hidden) return; once = true; const go = () => location.reload(); going ? going.then(() => setTimeout(go, 1800)) : setTimeout(go, 1800); }); }
 
 function back() {
   window.close();                                   // straight back to where you were
@@ -45,7 +59,7 @@ function back() {
     push(); setTimeout(back, 1300);
     return;
   }
-  show('home', true); going = navigator.onLine; await draw(); going = false;
+  show('home', true); first = navigator.onLine; await draw(); first = false; busy(false);
   if (q.get('empty')) { tell('There was no link in that one.'); history.replaceState(null, '', '/'); } else push();
 })();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (!$('home').hidden) draw(); });

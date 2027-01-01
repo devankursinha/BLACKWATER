@@ -52,8 +52,20 @@
     await put(item); return { item, again: false };
   }
 
+  /* The free server sleeps when nobody asks. Knock until it is our own server that answers, not the host's "waking up" page. */
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  function soon(ms) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
+  async function knock(ms, tell) {
+    const end = Date.now() + ms; let asked = 0;
+    for (;;) {
+      try { const r = await fetch('/healthz?t=' + Date.now(), { cache: 'no-store', headers: { accept: 'text/html' }, signal: soon(12000) }); if (r.ok && r.headers.get('x-app') === 'reels') return true; } catch (e) {}
+      if (Date.now() > end) return false;
+      if (!asked++ && tell) tell();
+      await nap(2500);
+    }
+  }
   async function post(key, items, marks) {
-    const r = await fetch('/api/items', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'x-key': key }, body: JSON.stringify({ items: items.map(({ id, url, note, at, n, gone }) => ({ id, url, note, at, n, gone })), marks }) });
+    const r = await fetch('/api/items', { signal: soon(20000), method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'x-key': key }, body: JSON.stringify({ items: items.map(({ id, url, note, at, n, gone }) => ({ id, url, note, at, n, gone })), marks }) });
     if (r.status === 401) { await set('bad', 1); throw new Error('key'); }
     const j = await r.json();              // the "waking up" page is not JSON, so it can never count as sent
     if (!j || !j.ok || !j.boot) throw new Error('not taken');
@@ -74,6 +86,7 @@
     const seen = await get('boot'), list = await all();
     const first = list.filter(i => !i.sent).slice(0, 500);
     if (!first.length && !g.window) return 'none';
+    if (!await knock(g.window ? 90000 : 45000, g.onwait)) throw new Error('asleep');
     const j = await post(key, first, (await get('marks')) || {});
     await set('bad', 0); if (j.list) await set('list', j.list);
     for (const i of first) { const now = (await tx('items', 'readonly', s => s.get(i.id))); if (now && now.at === i.at && now.gone === i.gone) { now.sent = 1; await put(now); } }
