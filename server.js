@@ -63,6 +63,11 @@ function rpc(m) {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const desk = (say, short) => `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ideabed desk</title><body style="margin:0;padding:32px 24px;font:17px/1.5 system-ui,sans-serif;background:#0b0d0c;color:#ece6d8"><main style="max-width:60em;margin:auto"><h1 style="font-size:28px;margin:0 0 8px">Ideabed desk</h1><p>This page is for Claude: it reads what is waiting here and saves what it finds. Keep the address private.</p>${say ? `<p id="said"><b>${esc(say)}</b></p>` : ''}<form method="post"><label>What to save, as JSON<br><textarea name="u" id="u" rows="8" style="width:100%;font:14px monospace"></textarea></label><br><button id="save" style="font:inherit;padding:10px 20px;margin-top:8px">Save</button></form>${short ? '' : `<h2>How</h2><pre style="white-space:pre-wrap;font-size:14px">${esc(how())}</pre><h2>The book</h2><pre style="white-space:pre-wrap;font-size:13px">${esc(JSON.stringify(look()))}</pre>`}</main></body></html>`;
 
+/* every Instagram player side by side, in the same kind of frame as in the app: the only honest way to see which ones play there */
+const players = () => { const all = book.ideas.map(i => [i, String(i.url || '').match(/instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([\w-]{5,40})/)]).filter(a => a[1]), n = 30; let out = '';
+  for (let k = 0; k < all.length; k += n) out += `<details><summary style="padding:8px 0">Players ${k + 1} to ${Math.min(all.length, k + n)}</summary><div style="display:flex;flex-wrap:wrap;gap:6px">${all.slice(k, k + n).map(([i, m]) => `<section aria-label="${i.id} ${i.play === undefined ? '-' : i.play}" style="width:150px;height:232px;overflow:hidden;font-size:11px;line-height:16px">${i.id} ${i.play === undefined ? '-' : i.play}<iframe loading="lazy" scrolling="no" referrerpolicy="no-referrer" title="${i.id}" src="https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed/" style="width:330px;height:470px;border:0;background:#fff;transform:scale(.4545);transform-origin:0 0"></iframe></section>`).join('')}</div></details>`;
+  return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ideabed players</title><body style="margin:0;padding:12px;font:15px/1.4 system-ui,sans-serif;background:#0b0d0c;color:#ece6d8"><p style="margin:0">For Claude: open one group at a time. The number behind a name is what the book says now.</p>${out}</body></html>`; };
+
 const ready = wake().catch(e => console.log('store not reached:', e.message));
 http.createServer(async (req, res) => {
   const p = req.url.split('?')[0];
@@ -91,7 +96,7 @@ http.createServer(async (req, res) => {
       if (!same(p.slice(p.indexOf('/', 1) + 1), CONN)) return setTimeout(() => send(res, 404, 'Not here', 'text/plain'), 300);
       await ready;
       if (p.startsWith('/desk/')) {
-        if (req.method === 'GET') return send(res, 200, desk('', /[?&]short/.test(req.url)), TYPES['.html'], { 'cache-control': 'no-store' });
+        if (req.method === 'GET') return send(res, 200, /[?&]players/.test(req.url) ? players() : desk('', /[?&]short/.test(req.url)), TYPES['.html'], { 'cache-control': 'no-store' });
         if (req.method !== 'POST') return send(res, 405, '', 'text/plain');
         let say; try { say = 'Saved. ' + JSON.stringify(save(new URLSearchParams(await read(req, 4e6)).get('u') || '')); } catch (e) { say = 'Not saved: ' + e.message; }
         return send(res, 200, desk(say, true), TYPES['.html'], { 'cache-control': 'no-store' });

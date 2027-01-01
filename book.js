@@ -46,7 +46,7 @@ FOR EACH WAITING SHARE
 3. Give it a home subject ("s") and up to four others it touches ("also"). Use a subject that exists. Add a new one only when nothing fits, and use the real name of a field, the way a library or a university would.
 4. Write in short, plain, warm sentences for someone who thinks in pictures and film, not in jargon. No hype. Say what it is ("what"), the one thing worth taking from it ("take"), one small thing to do ("try"), and an honest word on reach ("reach" and "how"). Never copy lines from the post.
 5. Draw a small picture for it ("pic").
-   Say whether it can be watched inside the app ("play"): open the embed page without /captioned/. 1 = there is a play button and the film moves, 2 = a row of pictures, 0 = only "Watch on Instagram" or a bar laid over it. Leave it out if you could not tell.
+   Say whether it can be watched inside the app ("play"): open the embed page without /captioned/. 1 = there is a play button and the film moves, 2 = a row of pictures, 0 = only "Watch on Instagram" or a bar laid over it. Leave it out if you could not tell. ?players behind the address of the desk page shows all the players together; look twice, Instagram changes its mind.
 
 THEN
 6. If two to four ideas could truly be one project, join them ("pairs"). Fewer and better: about one join for every four ideas, and change or remove weak ones.
