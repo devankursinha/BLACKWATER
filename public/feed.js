@@ -39,7 +39,7 @@ function size(P) {
   if (P.flat) { bw = Math.min(w, 640); bh = Math.min(h - TOP, bw * P.flat); }
   /* of the white line on top only the maker's name stays, as a small tag; then the picture */
   const cut = Math.max(0, (bw - w) / 2), a = cut + (cut ? 4 : 6), b = a + Math.min(240, w - 20), t = 5, u = TOP - 5, r = 12, H1 = TOP + bh;
-  Object.assign(f.style, { width: bw + 'px', height: H1 + 'px', clipPath: `path("M${a + r} ${t}H${b - r}A${r} ${r} 0 0 1 ${b} ${t + r}V${u - r}A${r} ${r} 0 0 1 ${b - r} ${u}H${a + r}A${r} ${r} 0 0 1 ${a} ${u - r}V${t + r}A${r} ${r} 0 0 1 ${a + r} ${t}ZM0 ${TOP}H${bw}V${H1}H0Z")` });
+  Object.assign(f.style, { width: bw + 'px', height: H1 + 'px', clipPath: `path("M${a + r} ${t}H${b - r}A${r} ${r} 0 0 1 ${b} ${t + r}V${u - r}A${r} ${r} 0 0 1 ${b - r} ${u}H${a + r}A${r} ${r} 0 0 1 ${a} ${u - r}V${t + r}A${r} ${r} 0 0 1 ${a + r} ${t}ZM0 ${TOP + 1}H${bw}V${H1}H0Z")` });
 }
 function load(i) {
   const P = pages[i]; if (!P || !P.plays || P.frame) return; const y = P.w.in === 'YouTube';
